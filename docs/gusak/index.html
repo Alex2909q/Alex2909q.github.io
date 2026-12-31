@@ -314,7 +314,7 @@ const sync = () => {
       const d = same.find(g => g.d >= 0); if (d && RANK[S.scr] <= 2) verdict(d.d);
       const w = same.find(g => g.w.length > S.guesses.length); if (w && S.scr === 'guess') { S.guesses = [...w.w]; resolve(); }
     }
-    const sig = JSON.stringify([online(), all.map(g => [g.s, g.k, g.r === S.round && g.v >= 0, g.r]).sort(), S.votes, S.names, S.closed, S.ok, !!S.till, down(), playing() && [ctl(D.dealer), ctl(D.spy), S.d >= 0 && ctl(S.d), S.names.map((_, i) => away(i))]]);
+    const sig = JSON.stringify([online(), Date.now() - net.since < 5000, all.map(g => [g.s, g.k, g.r === S.round && g.v >= 0, g.r]).sort(), S.votes, S.names, S.closed, S.ok, !!S.till, down(), playing() && [ctl(D.dealer), ctl(D.spy), S.d >= 0 && ctl(S.d), S.names.map((_, i) => away(i))]]);
     if (sig !== net.sig) { net.sig = sig; if (!sheet && ['invite', 'seat', 'table', 'talk', 'ballot', 'votes', 'guess', 'result'].includes(S.scr)) draw(); }
   } finally { syncing = false; }
   if (JSON.stringify(myState()) !== net.last) say();
