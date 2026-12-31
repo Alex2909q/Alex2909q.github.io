@@ -36,7 +36,7 @@ button{cursor:pointer;touch-action:manipulation;border:0;background:none}
 .shore{background:light-dark(#2a1230,#1d0a1b)}.shore .end{max-width:520px;margin:0 auto;padding:16px 16px 14px}
 .shore .b{background:var(--hot);color:#2a1230}.shore .b.w{background:#fff}.shore .b.t{background:none;color:#fff}
 .shore .row{display:grid;grid-template-columns:1fr 1fr}
-.top{display:flex;align-items:center;gap:10px;min-height:44px}.top b{flex:1;font-size:15px;font-weight:600}.top small{display:block;font-size:13px;font-weight:400}.top small.mid::before{background:#ff7a2f!important}.top small.mid::before,.top small.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:4px;background:#2fa84f;margin-right:6px}.wait{text-align:center}.past{font-size:15px}.tally{display:grid;gap:12px;margin:0;padding:16px;list-style:none}.tally li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-weight:700;font-size:18px;overflow-wrap:anywhere}.tally span{grid-column:1/-1;font-weight:400;font-size:15px}.tally i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.tally i::before{content:'';display:block;height:100%;width:var(--w);background:var(--hot);border-radius:5px}.giant{text-align:center;display:grid;align-content:center;gap:14px;flex:1;min-height:240px;background:var(--hot);color:#2a1230;border-radius:20px;padding:18px}.giant .big{font-size:clamp(30px,11vw,56px);overflow-wrap:anywhere}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}.top b{flex:1;font-size:15px;font-weight:600}.top small{display:block;font-size:13px;font-weight:400}.top small.mid::before{background:#ff7a2f!important}.top small.mid::before,.top small.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:4px;background:#2fa84f;margin-right:6px}.opts{display:grid;gap:8px}.opts b:not(:first-child){margin-top:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:6px 14px;border-radius:12px;background:var(--soft);font-weight:600}.chips [aria-pressed=true]{background:var(--hot);color:#2a1230}.chips :disabled{opacity:.45}.badge{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px}.badge svg{width:58px;height:54px;flex:none;background:#f6a3bf;border-radius:12px}.wait{text-align:center}.past{font-size:15px}.tally{display:grid;gap:12px;margin:0;padding:16px;list-style:none}.tally li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-weight:700;font-size:18px;overflow-wrap:anywhere}.tally span{grid-column:1/-1;font-weight:400;font-size:15px}.tally i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.tally i::before{content:'';display:block;height:100%;width:var(--w);background:var(--hot);border-radius:5px}.giant{text-align:center;display:grid;align-content:center;gap:14px;flex:1;min-height:240px;background:var(--hot);color:#2a1230;border-radius:20px;padding:18px}.giant .big{font-size:clamp(30px,11vw,56px);overflow-wrap:anywhere}
 .ic{min-width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--cardink);font-weight:700;padding:0 14px;font-size:15px}
 .names{display:grid;gap:8px;list-style:none;margin:0;padding:0}.names li{display:flex;gap:8px}
 input{width:100%;height:50px;border-radius:14px;border:2px solid transparent;background:var(--card);color:var(--cardink);padding:0 16px;font-size:17px}
@@ -133,6 +133,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const WIN = 5, KEY = 'gusak-v1';
 
 // ── Роздача. Той самий код і раунд дають однаковий розклад на кожному телефоні.
+// Набори тем: ведучий обирає, з яких випадають картки.
+const PACKS = [
+  ['Їжа', ['Фрукти', 'Овочі', 'Українські страви', 'На кухні', 'Ресторан', 'Солодощі', 'Напої']],
+  ['Природа', ['Мешканці лісу', 'Саванна і джунглі', 'Ферма', 'Під водою', 'Погода', 'Космос', 'Дрібнота', 'Природа']],
+  ['Місця й подорожі', ['Міста України', 'Країни', 'Столиці', 'Транспорт', 'На пляжі', 'Аеропорт', 'У місті']],
+  ['Речі', ['Вдома', 'Одяг', 'Музичні інструменти', 'Ігри та іграшки', 'Техніка', 'Майстерня']],
+  ['Люди', ['Професії', 'Школа', 'Офіс', 'У лікарні', 'Тіло людини', 'Емоції']],
+  ['Розваги', ['Спорт', 'Казка', 'Свята', 'Кіножанри', 'Хобі', 'Світ шпигунів']]];
+// Налаштування кімнати: скільки шпигунів, які набори (біти), скільки секунд на голос.
+const CFG = () => ({ k: 1, m: 63, v: 60 });
+const goodCfg = c => !!c && [1, 2].includes(c.k) && Number.isInteger(c.m) && c.m >= 1 && c.m <= 63 && [0, 30, 60].includes(c.v);
+const pool = m => TOPICS.map((t, i) => PACKS.some((p, b) => m >> b & 1 && p[1].includes(t.t)) ? i : -1).filter(i => i >= 0);
+const two = n => S.cfg.k === 2 && n > 5;
 const rng = str => {
   let h = 1779033703 ^ str.length;
   for (const c of str) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; }
@@ -142,8 +155,9 @@ const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = M
 const deal = (code, round, n) => {
   const r = rng(code + '|' + round); r(); r();
   const spy = Math.floor(r() * n), hit = Math.floor(r() * 16);
-  const topic = TOPICS[shuffle([...TOPICS.keys()], rng(code + '|теми'))[(round - 1) % TOPICS.length]];
-  return { spy, hit, topic, dealer: round > 1 ? deal0(code, round - 1, n) : 0 };
+  const list = shuffle(pool(S.cfg.m), rng(code + '|теми')), topic = TOPICS[list[(round - 1) % list.length]];
+  const spies = two(n) ? [spy, (spy + 1 + Math.floor(r() * (n - 1))) % n] : [spy];
+  return { spy, spies, hit, topic, dealer: round > 1 ? deal0(code, round - 1, n) : 0 };
 };
 // Гравці утворюють випадкове коло: кожен питає одного й відповідає одному, питання в усіх різні.
 const asked = () => {
@@ -156,16 +170,18 @@ const asked = () => {
 const deal0 = (code, round, n) => { const r = rng(code + '|' + round); r(); r(); return Math.floor(r() * n); };
 
 // ── Стан
-const fresh = () => ({ scr: 'home', mode: 'own', code: '', names: ['', '', '', ''], me: 0, round: 1, scores: [], base: [], log: {}, seen: 0, back: 0, guesses: [], out: '' });
+const fresh = () => ({ scr: 'home', mode: 'own', code: '', names: ['', '', '', ''], me: 0, round: 1, scores: [], base: [], log: {}, slog: {}, sbase: [], cfg: CFG(), seen: 0, back: 0, guesses: [], out: '' });
 let S = fresh(), D = null, timer = 0, tap = -999, sheet = '', msg = '';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const count = code => +code[0] || 10;
 const nm = i => S.names[i]?.trim() || 'Гравець ' + (i + 1);
 const newCode = n => String(n % 10) + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
 const tally = () => { S.scores = S.base.map((x, i) => x + Object.values(S.log).reduce((a, g) => a + g[i], 0)); };
-const reset = base => { S.base = base; S.log = {}; tally(); };
-const start = () => { reset(S.late || S.names.map(() => 0)); if (!S.late) S.round = 1; begin(); };
-const begin = () => { S.pick = -1; S.vote = -1; S.votes = S.names.map(() => -1); S.closed = 0; S.d = -1; S.gp = -1; S.saw = 0; S.turn = 0; S.open = 0; S.ok = []; S.till = 0; S.guesses = []; S.shown = 0; S.out = ''; S.q = 0; S.seen = 0; S.back = 0; go(S.mode === 'own' ? 'table' : 'pass'); };
+const reset = (base, sb) => { S.base = base; S.log = {}; S.slog = {}; S.sbase = sb?.length === base.length ? sb : base.map(() => [0, 0, 0]); tally(); };
+// Статистика для звань: скільки разів угадав шпигуна, був звинувачений, утік або ризикнув.
+const stats = skip => S.sbase.map((x, i) => x.map((y, k) => y + Object.entries(S.slog).reduce((a, [n, g]) => a + (+n === skip ? 0 : g[i][k]), 0)));
+const start = () => { reset(S.late || S.names.map(() => 0), S.lateS); if (!S.late) S.round = 1; begin(); };
+const begin = () => { S.pick = -1; S.vote = -1; S.votes = S.names.map(() => -1); S.closed = 0; S.d = -1; S.gp = -1; S.saw = 0; S.turn = 0; S.open = 0; S.ok = []; S.till = 0; S.guesses = []; S.shown = 0; S.out = ''; S.early = []; S.vt = 0; S.q = 0; S.seen = 0; S.back = 0; go(S.mode === 'own' ? 'table' : 'pass'); };
 
 // Імена їдуть у посиланні разом із кодом, тому друзі просто обирають себе.
 const ABC = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюяыэъё' -.0123456789abcdefghijklmnopqrstuvwxyz";
@@ -173,20 +189,20 @@ const pack = s => [...s.trim().toLowerCase().replace(/[’ʼ`]/g, "'")].map(c =>
 const unpack = s => s === 'x' ? '' : (s.match(/../g) || []).map(p => ABC[parseInt(p, 36)] || '').join('').slice(0, 12).replace(/(^|[ -])(.)/g, (_, a, b) => a + b.toUpperCase());
 const invite = () => {
   const end = ['result', 'win'].includes(S.scr), over = S.scores.some(x => x >= WIN), play = S.scores.length;
-  return `room-${S.code}-${play ? S.round + end : 1}x${play && !(end && over) ? S.scores.map(x => x.toString(36)).join('') : '0'.repeat(S.names.length)}-` + S.names.map(pack).join('-');
+  return `room-${S.code}-${play ? S.round + end : 1}x${play && !(end && over) ? S.scores.map(x => x.toString(36)).join('') : '0'.repeat(S.names.length)}-k${S.cfg.k}${String(S.cfg.m).padStart(2, '0')}${String(S.cfg.v).padStart(2, '0')}-` + S.names.map(pack).join('-');
 };
 const fromHash = () => {
-  const m = /^#room-([03-9]\d{4})-(\d{1,4})x([0-9a-z]{3,10})((?:-[a-z0-9]+)*)$/.exec(location.hash), n = m && count(m[1]);
+  const m = /^#room-([03-9]\d{4})-(\d{1,4})x([0-9a-z]{3,10})(?:-k(\d)(\d\d)(\d\d))?((?:-[a-z0-9]+)*)$/.exec(location.hash), n = m && count(m[1]);
   if (!m || m[3].length !== n || m[2] < 1) return false;
-  const round = +m[2], scores = [...m[3]].map(c => parseInt(c, 36));
+  const cfg = { k: +m[4], m: +m[5], v: +m[6] }, round = +m[2], scores = [...m[3]].map(c => parseInt(c, 36));
   if (S.code === m[1] && S.mode === 'own' && S.scores.length) {
-    const l = m[4].split('-').slice(1).map(unpack), named = S.names.map((x, i) => l[i] || x), renamed = named.join() !== S.names.join();
+    const l = m[7].split('-').slice(1).map(unpack), named = S.names.map((x, i) => l[i] || x), renamed = named.join() !== S.names.join();
     S.names = named; dropHash();
     if (round < S.round || round === S.round && (S.out || scores.join() === S.scores.join())) { if (renamed) draw(); return false; }
     S.round = round; reset(scores); begin(); return true;
   }
-  const list = m[4].split('-').slice(1).map(unpack);
-  S = { ...fresh(), code: m[1], round, late: scores, names: [...Array(n)].map((_, i) => list[i] || '') };
+  const list = m[7].split('-').slice(1).map(unpack);
+  S = { ...fresh(), ...(goodCfg(cfg) ? { cfg } : {}), code: m[1], round, late: scores, names: [...Array(n)].map((_, i) => list[i] || '') };
   go('seat'); return true;
 };
 const dropHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch {} };
@@ -227,9 +243,9 @@ if (!net.id) { net.id = Math.random().toString(36).slice(2, 12); try { sessionSt
 const RANK = { table: 0, talk: 1, count: 2, ballot: 2, votes: 2, accuse: 2, guess: 3, result: 4, win: 4 };
 const playing = () => S.mode === 'own' && S.scr in RANK && S.scores.length > 0;
 const before = () => S.base.map((x, i) => x + Object.entries(S.log).reduce((a, [k, g]) => a + (+k === S.round ? 0 : g[i]), 0));
-const myState = () => ({ s: playing() ? S.me : -1, r: S.round, st: playing() ? RANK[S.scr] : -1, k: S.saw ? 1 : 0, v: S.vote ?? -1, c: S.closed ? 1 : 0, d: S.d ?? -1, w: S.guesses, sc: playing() ? before() : [], u: S.till || 0, o: S.ok || [], n: S.names.map(x => x.trim()) });
+const myState = () => ({ s: playing() ? S.me : -1, r: S.round, st: playing() ? RANK[S.scr] : -1, k: S.saw ? 1 : 0, v: S.vote ?? -1, c: S.closed ? 1 : 0, d: S.d ?? -1, w: S.guesses, sc: playing() ? before() : [], u: S.till || 0, o: S.ok || [], e: S.early || [], h: playing() ? stats(S.round) : [], f: S.cfg, z: S.wait ? 1 : 0, vs: S.closed ? S.votes : [], n: S.names.map(x => x.trim()) });
 const isInt = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
-const valid = (g, n) => g && Number.isFinite(g.q) && Number.isFinite(g.u) && Array.isArray(g.o) && g.o.length <= n && g.o.every(x => isInt(x, 0, n - 1)) && isInt(g.s, -1, n - 1) && isInt(g.r, 1, 9999) && isInt(g.st, -1, 4) && isInt(g.v, -1, n - 1) && isInt(g.d, -1, n - 1)
+const valid = (g, n) => g && Number.isFinite(g.q) && Number.isFinite(g.u) && goodCfg(g.f) && Array.isArray(g.e) && (g.e.length === 0 || g.e.length === 2 && isInt(g.e[0], 0, n - 1) && isInt(g.e[1], 0, 15)) && Array.isArray(g.vs) && (g.vs.length === 0 || g.vs.length === n) && g.vs.every(x => isInt(x, -1, n - 1)) && Array.isArray(g.h) && (g.h.length === 0 || g.h.length === n) && g.h.every(x => Array.isArray(x) && x.length === 3 && x.every(y => isInt(y, 0, 999))) && Array.isArray(g.o) && g.o.length <= n && g.o.every(x => isInt(x, 0, n - 1)) && isInt(g.s, -1, n - 1) && isInt(g.r, 1, 9999) && isInt(g.st, -1, 4) && isInt(g.v, -1, n - 1) && isInt(g.d, -1, n - 1)
   && Array.isArray(g.w) && g.w.length < 3 && g.w.every(x => isInt(x, 0, 15)) && Array.isArray(g.sc) && (g.sc.length === 0 || g.sc.length === n) && g.sc.every(x => isInt(x, 0, 99))
   && Array.isArray(g.n) && g.n.length === n && g.n.every(x => typeof x === 'string');
 const say = () => { if (!net.room) return; const st = myState(), m = JSON.stringify({ ...st, q: Date.now() }); for (const c of net.cl) if (c.connected) c.publish(net.topic + net.id, m); net.last = JSON.stringify(st); };
@@ -262,19 +278,32 @@ const live = () => S.mode === 'own' && !down();
 const away = seat => seat !== S.me && !present(seat) && Date.now() - Math.max(net.since, net.seen[seat] || 0) > 20000;
 const ctl = seat => !live() ? S.me : !away(seat) ? seat : !away(D.dealer) ? D.dealer : S.me;
 const mineToDo = seat => S.mode === 'pass' || ctl(seat) === S.me;
+// Час на голос рахує кожен телефон, а закриває голосування ведучий.
+const left = () => S.cfg.v && S.vt && live() ? Math.max(0, Math.ceil((S.vt + S.cfg.v * 1000 - Date.now()) / 1000)) : -1;
+setInterval(() => {
+  if (!playing() || !['ballot', 'votes'].includes(S.scr) || S.closed || filled()) return;
+  const t = left(), el = $('#vt'); if (t < 0) return;
+  if (el) el.textContent = t ? `Лишилось ${t} с` : 'Час вийшов';
+  if (!t && S.scr === 'ballot' && S.pick >= 0) A.cast();
+  if (Date.now() > S.vt + S.cfg.v * 1000 + 2500 && mineToDo(D.dealer)) { S.closed = 1; S.pick = -1; go('votes'); }
+}, 500);
 let syncing = false;
 const sync = () => {
   if (syncing || !net.room) return; syncing = true;
   try {
     const all = others(); for (const g of all) if (g.s >= 0) net.seen[g.s] = Date.now();
     if (!S.names.some(x => x.trim())) { const g = all.find(g => g.n.some(x => x.trim())); if (g && S.scr !== 'fill') S.names = g.n.map(x => x.slice(0, 12)); }
+    const know = S.wait && all.find(g => !g.z); if (know) { S.cfg = { ...know.f }; S.wait = 0; }
     if (playing()) {
       const hi = all.filter(g => g.s >= 0 && g.sc.length && g.r > S.round).sort((a, b) => b.r - a.r)[0];
-      if (hi) { S.round = hi.r; reset(hi.sc); begin(); }
+      if (hi) { S.round = hi.r; reset(hi.sc, hi.h); begin(); }
       const lead = at(D.dealer), same = all.filter(g => g.s >= 0 && g.r === S.round);
-      if (lead && lead.st === 0 && S.scr === 'table' && lead.sc.length && lead.sc.join() !== before().join()) reset(lead.sc);
-      for (const g of same) if (g.v >= 0 && g.v !== g.s) S.votes[g.s] = g.v;
-      if (same.some(g => g.c)) S.closed = 1;
+      if (lead && lead.st === 0 && S.scr === 'table' && lead.sc.length && lead.sc.join() !== before().join()) reset(lead.sc, lead.h);
+      const end = same.find(g => g.c && g.vs.length);
+      if (end && !S.closed) { S.closed = 1; S.votes = [...end.vs]; }
+      if (!S.closed) for (const g of same) if (g.v >= 0 && g.v !== g.s) S.votes[g.s] = g.v;
+      const e = same.find(g => g.e.length); if (e && RANK[S.scr] <= 2 && D?.spies.includes(e.e[0])) risk(e.e[0], e.e[1]);
+      if (S.closed && S.scr === 'ballot') { S.pick = -1; go('votes'); }
       if (lead && S.me !== D.dealer) {
         if (lead.st >= 0 && lead.st <= 2 && lead.st !== RANK[S.scr] && RANK[S.scr] <= 2 && !(S.vote >= 0)) { S.pick = -1; go(['table', 'talk', 'ballot'][lead.st]); }
         if (lead.o.join() !== (S.ok || []).join()) S.ok = [...lead.o];
@@ -283,7 +312,7 @@ const sync = () => {
       const d = same.find(g => g.d >= 0); if (d && RANK[S.scr] <= 2) verdict(d.d);
       const w = same.find(g => g.w.length > S.guesses.length); if (w && S.scr === 'guess') { S.guesses = [...w.w]; resolve(); }
     }
-    const sig = JSON.stringify([online(), all.map(g => [g.s, g.k, g.r === S.round && g.v >= 0, g.r]).sort(), S.votes, S.names, S.closed, S.ok, !!S.till, down(), playing() && [ctl(D.dealer), ctl(D.spy), S.names.map((_, i) => away(i))]]);
+    const sig = JSON.stringify([online(), all.map(g => [g.s, g.k, g.r === S.round && g.v >= 0, g.r]).sort(), S.votes, S.names, S.closed, S.ok, !!S.till, down(), playing() && [ctl(D.dealer), ctl(D.spy), S.d >= 0 && ctl(S.d), S.names.map((_, i) => away(i))]]);
     if (sig !== net.sig) { net.sig = sig; if (!sheet && ['invite', 'seat', 'table', 'talk', 'ballot', 'votes', 'guess', 'result'].includes(S.scr)) draw(); }
   } finally { syncing = false; }
   if (JSON.stringify(myState()) !== net.last) say();
@@ -300,7 +329,11 @@ const count2 = () => {
   const line = S.names.map((_, i) => (D.dealer + i) % n), judge = tied.length < 2 ? D.dealer : line.find(i => !tied.includes(i)) ?? D.dealer;
   return { c, top, tied, judge };
 };
-const verdict = p => { S.d = p; S.pick = -1; S.guesses = []; S.gp = -1; if (p === D.spy) go('guess'); else finish('fled'); };
+const verdict = p => { S.d = p; S.pick = -1; S.guesses = []; S.gp = -1; if (D.spies.includes(p)) go('guess'); else finish('fled'); };
+// Шпигун ризикує до голосування: одразу називає слово.
+const risk = (seat, w) => { S.early = [seat, w]; S.d = -1; S.guesses = []; finish(w === D.hit ? 'bold' : 'bust'); };
+const canRisk = () => S.scr === 'table' || S.scr === 'talk' && !big();
+const spyNames = (d = D) => d.spies.map(i => esc(nm(i))).join(' і ');
 const resolve = () => { if (S.guesses.at(-1) === D.hit) finish('lucky'); else if (S.names.length === 3 && S.guesses.length < 2) { S.gp = -1; go('guess'); } else finish('caught'); };
 const waiting = (who, what) => `<p class="wait">${what} <b>${esc(nm(who))}</b>.</p>`;
 const PATH = ['table', 'talk', 'ballot', 'votes', 'guess', 'result'];
@@ -321,6 +354,24 @@ const tickClock = () => { const el = $('#clock') || $('#clock2'); if (!el || !S.
 setInterval(tickClock, 500);
 const mine = () => S.mode === 'own' && !others().some(g => g.s === S.me) ? `<button class="back" data-a="peek" data-v="${S.me}">${goose('gs')}<span>Твоя картка, ${esc(nm(S.me))}<small>Торкнись, щоб підглянути</small></span></button>` : '';
 
+// Жартівливі звання: за раунд і за всю гру.
+const badge = () => {
+  if (S.mode !== 'own') return '';
+  const spy = D.spies.includes(S.me), hit = D.spies.includes(S.votes[S.me]);
+  const [t, d] = S.out === 'bold' ? spy ? ['Гусак без гальм', 'Ризикнули й не прогадали.'] : ['Роззява на ставку', 'Шпигун назвав слово в тебе під носом.']
+    : S.out === 'bust' ? spy ? ['Поспішай повільно', 'Ризик не виправдався.'] : ['Свідок гучного провалу', 'Навіть голосувати не довелося.']
+    : S.d === S.me && !spy ? ['Безневинно підсмажений', 'Усі показали на тебе, а дарма.']
+    : spy ? S.out === 'fled' ? ['Невидимка в пір\'ї', 'Ніхто нічого не помітив.'] : S.out === 'lucky' ? ['Слизький, як вугор', 'Спіймали, а слово все одно в кишені.'] : ['Засвічений агент', 'Окуляри й вуса не допомогли.']
+    : hit ? ['Гострий дзьоб', 'Твій голос влучив у шпигуна.'] : S.vote >= 0 ? ['Постріл у молоко', 'Шпигун сидів в іншому місці.'] : ['Мовчазний спостерігач', 'Цього разу без голосу.'];
+  return `<div class="card badge"><svg viewBox="44 8 88 82" aria-hidden="true"><use href="#${spy ? 'spy' : 'gs'}"/></svg><p><b>${t}</b><br>${d}</p></div>`;
+};
+const awards = () => { const st = stats(), used = new Set(), out = [];
+  const give = (k, t, d) => { const best = Math.max(...st.map(x => x[k])); if (best < 1) return; const i = st.findIndex((x, i) => x[k] === best && !used.has(i)); if (i < 0) return; used.add(i); out.push([i, t, d(best)]); };
+  give(2, 'Невловимий гусак', n => `виходів сухим із води: ${n}`); give(0, 'Головний нюхач', n => `влучних голосів: ${n}`); give(1, 'Вічний підозрюваний', n => `звинувачень: ${n}`);
+  const calm = st.findIndex((x, i) => !used.has(i) && x[0] + x[1] + x[2] === 0); if (calm >= 0) out.push([calm, 'Тиха вода', 'ні в чому не помічено']);
+  return out.length ? `<ul class="tally card">${out.map(([i, t, d]) => `<li>${t}<b>${esc(nm(i))}</b><span>${d}</span></li>`).join('')}</ul>` : ''; };
+const riskBtn = () => canRisk() && (S.mode === 'pass' || !live()) ? btn('risky', 'Шпигун ризикує назвати слово', 't') : '';
+
 const V = {
   home: () => `<section class="s home"><div class="in"><h1>Гусак під прикриттям</h1><p>Секретне слово знають усі, крім одного.</p></div>
     <div class="pond"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Зграя гусей на ставку, один у накладних окулярах із вусами">
@@ -335,7 +386,10 @@ const V = {
     <div class="shore"><div class="end">${btn('setup', 'Створити кімнату', '', 'own')}${btn('join', 'Увійти за кодом', 'w')}<div class="row">${btn('setup', 'Один телефон', 't', 'pass')}${btn('rules', 'Правила', 't')}</div></div></div></section>`,
   setup: () => `<section class="s"><div class="top"><button class="ic" data-a="home">Назад</button></div><h2>Хто грає?</h2><p>${S.mode === 'own' ? 'Від 3 до 10 гравців. Кожен гратиме зі свого телефона.' : 'Від 3 до 10 гравців. Телефон передаватимете по колу.'} Впиши імена в тому порядку, як сидите.</p>
     <ul class="names">${S.names.map((n, i) => `<li><input id="n${i}" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Гравець ${i + 1}" placeholder="Гравець ${i + 1}" value="${esc(n)}">${S.names.length > 3 ? `<button class="ic" data-a="del" data-v="${i}" aria-label="Прибрати гравця ${i + 1}">✕</button>` : ''}</li>`).join('')}</ul>
-    <p class="err" role="alert">${msg}</p>${S.names.length < 10 ? btn('add', 'Додати гравця', 'w') : ''}<div class="end">${btn('make', S.mode === 'own' ? 'Далі: запросити' : 'Роздати картки')}</div></section>`,
+    <p class="err" role="alert">${msg}</p>${S.names.length < 10 ? btn('add', 'Додати гравця', 'w') : ''}
+    <div class="card opts"><b>Теми</b><div class="chips">${PACKS.map((p, i) => `<button data-a="pack" data-v="${i}" aria-pressed="${!!(S.cfg.m >> i & 1)}">${p[0]}</button>`).join('')}</div>
+      <b>Шпигунів</b><div class="chips">${[1, 2].map(k => `<button data-a="spies" data-v="${k}" aria-pressed="${(two(S.names.length) ? 2 : 1) === k}" ${k === 2 && S.names.length < 6 ? 'disabled' : ''}>${k === 1 ? 'Один' : 'Двоє'}</button>`).join('')}</div>${S.names.length < 6 ? '<p>Двоє шпигунів – від 6 гравців.</p>' : ''}
+      ${S.mode === 'own' ? `<b>Час на голос</b><div class="chips">${[0, 30, 60].map(v => `<button data-a="secs" data-v="${v}" aria-pressed="${S.cfg.v === v}">${v ? v + ' с' : 'Без обмеження'}</button>`).join('')}</div>` : ''}</div><div class="end">${btn('make', S.mode === 'own' ? 'Далі: запросити' : 'Роздати картки')}</div></section>`,
   invite: () => `<section class="s"><div class="top"><button class="ic" data-a="setup" data-v="own">Назад</button></div><h2>Клич друзів</h2><p>Хай наведуть камеру на QR або відкриють посилання. Хто вже в грі, підсвітиться нижче.</p><div class="qr" id="qr"></div>
     <div class="codebig"><span class="big">${S.code}</span></div><ol class="order seats">${S.names.map((_, i) => `<li class="${others().some(g => g.s === i) ? 'in' : ''}">${others().some(g => g.s === i) ? '✓' : i + 1 + '.'} ${esc(nm(i))}</li>`).join('')}</ol><div class="end">${btn('copy', 'Скопіювати запрошення', 'w')}${btn('seat', 'Обрати себе')}</div></section>`,
   join: () => `<section class="s"><div class="top"><button class="ic" data-a="home">Назад</button></div><h2>Код кімнати</h2><p>П'ять цифр з екрана того, хто створив гру.</p><input class="code" id="code" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Код кімнати" placeholder="00000"><p class="err" role="alert">${msg}</p><div class="end">${btn('enter', 'Увійти')}</div></section>`,
@@ -343,25 +397,25 @@ const V = {
   fill: () => `<section class="s">${top0()}<h2>Імена гравців</h2><p>Впиши в тому ж порядку, що й на телефоні того, хто створив гру.</p><ul class="names">${S.names.map((n, i) => `<li><input id="n${i}" maxlength="12" autocomplete="off" autocapitalize="words" aria-label="Гравець ${i + 1}" placeholder="Гравець ${i + 1}" value="${esc(n)}"></li>`).join('')}</ul><div class="end">${btn('seat', 'Готово')}</div></section>`,
   pass: () => { const p = S.back ? S.back - 1 : (D.dealer + S.seen) % S.names.length;
     return `<section class="s cen">${top(head())}${goose('gs')}<h2>Передай телефон: ${esc(nm(p))}</h2><p>Решта не підглядає.</p><div class="end">${btn('peek', `Я ${esc(nm(p))}, показати картку`, '', p)}</div></section>`; },
-  table: () => { const old = S.round > 1 && deal(S.code, S.round - 1, S.names.length); return `<section class="s">${top(head())}${S.mode === 'own' && others().some(g => g.s === S.me) ? `<div class="card"><p class="err">Хтось іще обрав «${esc(nm(S.me))}». Один із вас має вибрати інше ім\'я.</p>${btn('seat', 'Обрати інше ім\'я', 'w')}</div>` : ''}${S.round > 1 ? `<p class="past">Минулий раунд: шпигун <b>${esc(nm(D.dealer))}</b>, слово <b>${esc(old.topic.w[old.hit])}</b>.</p>` : ''}${role()}${topic()}
+  table: () => { const old = S.round > 1 && deal(S.code, S.round - 1, S.names.length); return `<section class="s">${top(head())}${S.mode === 'own' && others().some(g => g.s === S.me) ? `<div class="card"><p class="err">Хтось іще обрав «${esc(nm(S.me))}». Один із вас має вибрати інше ім\'я.</p>${btn('seat', 'Обрати інше ім\'я', 'w')}</div>` : ''}${S.round > 1 ? `<p class="past">Минулий раунд: ${old.spies.length > 1 ? 'шпигуни' : 'шпигун'} <b>${spyNames(old)}</b>, слово <b>${esc(old.topic.w[old.hit])}</b>.</p>` : ''}${role()}${topic()}
     ${mine()}
     ${host() ? '' : `<div class="card"><p style="margin-bottom:9px">Черга слів, починає ${esc(nm(D.dealer))}:</p>${order()}</div>`}
-    <div class="end">${nextBtn('talk', 'Усі сказали слово')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}</div></section>`; },
+    <div class="end">${nextBtn('talk', 'Усі сказали слово')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}${riskBtn()}</div></section>`; },
   talk: () => { const q = asked();
     return `<section class="s">${top(head())}<h2>Хто поводиться дивно?</h2>${role()}<div class="card ask"><p>${S.mode === 'own' ? 'Твоє питання. Запитай:' : `Питає <b>${esc(nm(q.a))}</b>, відповідає`} <b>${esc(nm(q.b))}</b></p><p class="big">${esc(q.t)}</p><p>Це про секретне слово. Відповідати коротко, саме слово не називати.${S.mode === 'own' ? ` Тебе запитає <b>${esc(nm(q.from))}</b>.` : ''}</p>${S.mode === 'pass' && (S.q || 0) < S.names.length - 1 ? '<button class="b t" data-a="ask">Наступний гравець</button>' : ''}</div>${big() ? '' : topic()}${mine()}
-    ${big() ? '<p>Вас семеро або більше, тому картку теми закрито.</p>' : ''}<div class="end">${nextBtn('vote', 'До голосування')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}</div></section>`; },
+    ${big() ? '<p>Вас семеро або більше, тому картку теми закрито.</p>' : ''}<div class="end">${nextBtn('vote', 'До голосування')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}${riskBtn()}</div></section>`; },
   forgot: () => `<section class="s">${top(head())}<h2>Хто забув?</h2><div class="pick">${S.names.map((_, i) => `<button data-a="again" data-v="${i}">${esc(nm(i))}</button>`).join('')}</div><div class="end">${btn(S.from, 'Повернутись', 'w')}</div></section>`,
   count: () => `<div class="count" aria-live="assertive"><p>Приготуйтесь показати свої екрани</p><span class="big" id="cd">1</span></div>`,
   hand: () => { const p = (D.dealer + S.turn) % S.names.length;
     return `<section class="s cen">${top(head())}${goose('gs')}<h2>Передай телефон: ${esc(nm(p))}</h2><p>Голосуємо таємно, решта не підглядає.</p><div class="end">${btn('hand', `Я ${esc(nm(p))}, голосую`)}</div></section>`; },
   ballot: () => { const me = S.mode === 'pass' ? (D.dealer + S.turn) % S.names.length : S.me;
-    return `<section class="s">${top(head())}<h2>${S.mode === 'pass' ? esc(nm(me)) + ', хто' : 'Хто'} шпигун?</h2>${S.mode === 'pass' ? '' : role()}${S.mode === 'own' && live() ? `<p><b>${S.votes.filter((v, i) => v < 0 && i !== S.me).length ? `Проголосувало ${S.votes.filter(v => v >= 0).length} з ${S.names.length}` : 'Чекаємо лише на твій голос'}</b></p>` : ''}<div class="pick">${S.names.map((_, i) => i === me ? '' : `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div>
+    return `<section class="s">${top(head())}<h2>${S.mode === 'pass' ? esc(nm(me)) + ', хто' : 'Хто'} шпигун?</h2>${S.mode === 'pass' ? '' : role()}${S.mode === 'own' && live() ? `<p><b>${S.votes.filter((v, i) => v < 0 && i !== S.me).length ? `Проголосувало ${S.votes.filter(v => v >= 0).length} з ${S.names.length}` : 'Чекаємо лише на твій голос'}. <span id="vt"></span></b></p>` : ''}<div class="pick">${S.names.map((_, i) => i === me ? '' : `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div>
       <div class="end">${S.pick >= 0 ? btn('cast', `Голосую: ${esc(nm(S.pick))}`) : '<p class="wait">Обери одного гравця.</p>'}<p class="wait">Після підтвердження голос не змінити.</p></div>${mine()}</section>`; },
   votes: () => {
     if (S.mode === 'own' && !live() && !filled()) return `<section class="s">${top(head())}<h2>Голос записано</h2>${S.open ? `<div class="giant"><span>Мій голос</span><span class="big">${esc(nm(S.vote))}</span></div>` : '<p>Зв\'язку між телефонами немає, тож показуємо екрани. Коли ведучий дорахує до трьох, натисни кнопку й покажи екран усім.</p>'}
       <div class="end">${S.open ? btn('manual', 'Далі: кого обрали') : btn('reveal', 'Показати мій голос')}${lead() && !S.open ? btn('count', 'Почати відлік', 'w') : ''}</div></section>`;
     if (!filled()) { const miss = S.names.map((_, i) => i).filter(i => S.votes[i] < 0);
-      return `<section class="s">${top(head())}<h2>Проголосувало ${S.names.length - miss.length} з ${S.names.length}</h2>${role()}<ul class="tally card">${S.names.map((_, i) => `<li>${esc(nm(i))}<b>${S.votes[i] >= 0 ? '✓' : present(i) ? 'думає' : 'не на зв\'язку'}</b></li>`).join('')}</ul>
+      return `<section class="s">${top(head())}<h2>Проголосувало ${S.names.length - miss.length} з ${S.names.length}</h2>${role()}${S.cfg.v ? '<p class="wait"><b id="vt"></b></p>' : ''}<ul class="tally card">${S.names.map((_, i) => `<li>${esc(nm(i))}<b>${S.votes[i] >= 0 ? '✓' : present(i) ? 'думає' : 'не на зв\'язку'}</b></li>`).join('')}</ul>
       <div class="end">${S.vote >= 0 && mineToDo(D.dealer) ? btn('close2', `Не чекати: ${miss.map(i => esc(nm(i))).join(', ')}`, 't') : ''}</div></section>`; }
     const { c, top: best, tied, judge } = count2(), tie = tied.length > 1;
     return `<section class="s">${top(head())}<h2>${tie ? 'Нічия' : `Більшість обрала: ${esc(nm(tied[0]))}`}</h2><ul class="tally card">${S.names.map((_, i) => i).sort((a, b) => c[b] - c[a]).map(i => `<li>${esc(nm(i))}<b>${c[i]}</b><i style="--w:${Math.round(c[i] / S.names.length * 100)}%"></i><span>${S.names.map((_, k) => k).filter(k => S.votes[k] === i).map(k => esc(nm(k))).join(', ') || 'ніхто'}</span></li>`).join('')}</ul>
@@ -370,27 +424,30 @@ const V = {
         : tie ? `<div class="pick">${tied.map(i => `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div>${tied.includes(S.pick) ? btn('confirm', `Звинуватити: ${esc(nm(S.pick))}`) : ''}`
         : btn('blame', 'Показати, чи це шпигун', '', tied[0])}</div></section>`; },
   accuse: () => `<section class="s">${top(head())}<h2>Кого обрала більшість?</h2>${role()}<div class="pick">${S.names.map((_, i) => `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div><p>Твій голос: <b>${S.vote >= 0 ? esc(nm(S.vote)) : 'немає'}</b></p><div class="end">${S.pick >= 0 ? btn('confirm', `Підтвердити: ${esc(nm(S.pick))}`) : ''}${btn('talk', 'Ще обговорити', 'w')}</div></section>`,
-  guess: () => `<section class="s">${top(head())}<h2>Спіймали! ${esc(nm(D.spy))} – шпигун</h2>${S.guesses.length ? '<p class="err">Не те. У грі на трьох є друга спроба.</p>' : ''}${S.mode === 'own' && S.me === D.spy ? '' : role()}${!mineToDo(D.spy) ? `${big() ? '' : topic({ no: S.guesses })}${waiting(ctl(D.spy), 'Слово на своєму телефоні позначить')}` : big() && !S.shown ? `<div class="end">${btn('shown', S.me === D.spy && S.mode === 'own' ? 'Я назвав слово вголос' : 'Шпигун назвав слово')}</div>`
-    : `${S.me === D.spy && S.mode === 'own' ? '<p><b>Тебе спіймали.</b> Назви слово вголос, тоді торкнись його тут.</p>' : ''}${topic({ act: 'guess', no: S.guesses, on: S.gp })}<div class="end">${S.gp >= 0 ? btn('try', `Моя відповідь: ${esc(D.topic.w[S.gp])}`) : ''}</div>`}</section>`,
-  result: () => { const t = { fled: 'Шпигун утік!', lucky: 'Шпигун вгадав слово!', caught: 'Шпигуна викрито!' }[S.out], win = S.scores.some(x => x >= WIN);
-    return `<section class="s cen res">${top(head())}${goose(S.out === 'caught' ? 'gs' : 'spy')}<h2>${t}</h2><p>Шпигун: <b>${esc(nm(D.spy))}</b>. Слово: <b>${esc(D.topic.w[D.hit])}</b>.</p>${role()}<div class="end">${board()}<p>Граємо до 5 очок.</p>${win ? btn('win', 'Хто переміг?') : mineToDo(D.spy) ? live() && Date.now() - (S.at || 0) < 5000 ? '<p class="wait">Дивимось рахунок…</p>' : btn('next', `Почати раунд ${S.round + 1}${S.mode === 'own' && S.me === D.spy ? ', ти ведучий' : `, ведучий ${esc(nm(D.spy))}`}`) : waiting(ctl(D.spy), `Раунд ${S.round + 1} почне`)}${live() ? '' : btn('undo', 'Виправити результат', 't')}</div></section>`; },
+  guess: () => `<section class="s">${top(head())}<h2>Спіймали! ${esc(nm(S.d))} – ${D.spies.length > 1 ? 'один зі шпигунів' : 'шпигун'}</h2>${S.guesses.length ? '<p class="err">Не те. У грі на трьох є друга спроба.</p>' : ''}${S.mode === 'own' && S.me === S.d ? '' : role()}${!mineToDo(S.d) ? `${big() ? '' : topic({ no: S.guesses })}${waiting(ctl(S.d), 'Слово на своєму телефоні позначить')}` : big() && !S.shown ? `<div class="end">${btn('shown', S.me === S.d && S.mode === 'own' ? 'Я назвав слово вголос' : 'Шпигун назвав слово')}</div>`
+    : `${S.me === S.d && S.mode === 'own' ? '<p><b>Тебе спіймали.</b> Назви слово вголос, тоді торкнись його тут.</p>' : ''}${topic({ act: 'guess', no: S.guesses, on: S.gp })}<div class="end">${S.gp >= 0 ? btn('try', `Моя відповідь: ${esc(D.topic.w[S.gp])}`) : ''}</div>`}</section>`,
+  result: () => { const t = { fled: 'Шпигун утік!', lucky: 'Шпигун вгадав слово!', caught: 'Шпигуна викрито!', bold: 'Шпигун ризикнув і вгадав!', bust: 'Шпигун ризикнув і схибив!' }[S.out], win = S.scores.some(x => x >= WIN);
+    return `<section class="s cen res">${top(head())}${goose(['caught', 'bust'].includes(S.out) ? 'gs' : 'spy')}<h2>${t}</h2><p>${D.spies.length > 1 ? 'Шпигуни' : 'Шпигун'}: <b>${spyNames()}</b>. Слово: <b>${esc(D.topic.w[D.hit])}</b>.${S.out === 'bust' && S.early?.length ? ` Названо: <b>${esc(D.topic.w[S.early[1]])}</b>.` : ''}</p>${badge()}${role()}<div class="end">${board()}<p>Граємо до 5 очок.</p>${win ? btn('win', 'Хто переміг?') : mineToDo(D.spy) ? live() && Date.now() - (S.at || 0) < 5000 ? '<p class="wait">Дивимось рахунок…</p>' : btn('next', `Почати раунд ${S.round + 1}${S.mode === 'own' && S.me === D.spy ? ', ти ведучий' : `, ведучий ${esc(nm(D.spy))}`}`) : waiting(ctl(D.spy), `Раунд ${S.round + 1} почне`)}${live() ? '' : btn('undo', 'Виправити результат', 't')}</div></section>`; },
   win: () => { const w = S.names.map((_, i) => i).filter(i => S.scores[i] >= WIN).map(i => esc(nm(i)));
-    return `<section class="s cen res">${top('Кінець гри')}${goose('spy')}<h2>${w.length > 1 ? 'Перемогли' : 'Перемога'}: ${w.join(', ')}</h2><div class="end">${board()}${btn('replay', 'Грати ще раз')}${btn('home', 'На головну', 'w')}</div></section>`; }
+    return `<section class="s cen res">${top('Кінець гри')}${goose('spy')}<h2>${w.length > 1 ? 'Перемогли' : 'Перемога'}: ${w.join(', ')}</h2><div class="end">${board()}${awards()}${btn('replay', 'Грати ще раз')}${btn('home', 'На головну', 'w')}</div></section>`; }
 };
 const O = {
-  peek: () => { const p = +S.peek, spy = p === D.spy;
+  peek: () => { const p = +S.peek, spy = D.spies.includes(p);
     // Обидві ролі мають однакову картку здалеку: ті самі блоки й кнопки.
     return `<div class="veil"><section class="s"><div class="top"><b>${esc(nm(p))}</b></div>
       <div class="word"><span>${spy ? 'Слова ти не знаєш' : 'Секретне слово'}</span><span class="big">${spy ? 'Ти – шпигун' : esc(D.topic.w[D.hit])}</span><span>Тема: ${esc(D.topic.t)}</span></div>
-      <p>${spy ? 'Слухай інших і скажи щось правдоподібне про тему. Твоя мета – не видати себе.' : 'Скажи одне слово, пов\'язане із секретним. Не надто очевидне: шпигун слухає.'}</p>
-      ${S.mode === 'pass' && !(big() && S.from === 'talk') ? topic() : ''}<div class="end">${btn('hide', 'Сховати картку')}</div></section></div>`; },
+      <p>${spy ? 'Слухай інших і скажи щось правдоподібне про тему. Твоя мета – не видати себе.' + (D.spies.length > 1 ? ' Шпигунів двоє, але хто другий, ти не знаєш.' : '') : 'Скажи одне слово, пов\'язане із секретним. Не надто очевидне: шпигун слухає.' + (D.spies.length > 1 ? ' Шпигунів сьогодні двоє.' : '')}</p>
+      ${S.mode === 'pass' && !(big() && S.from === 'talk') ? topic() : ''}<div class="end">${S.mode === 'own' && live() && canRisk() ? spy ? btn('risky', 'Ризикнути й назвати слово', 'w') : btn('rules', 'Нагадати мені правила', 'w') : ''}${btn('hide', 'Сховати картку')}</div></section></div>`; },
+  risky: () => `<div class="veil"><section class="s"><h2>Ризикнути?</h2><p>Назви слово вголос і торкнись його. Вгадано – шпигунам по 3 очки, ні – усім іншим по 2. Раунд одразу закінчиться.</p>${topic({ act: 'guess', on: S.gp })}<div class="end">${S.gp >= 0 ? btn('dare', `Ризикую: ${esc(D.topic.w[S.gp])}`) : ''}${btn('close', 'Передумати', 'w')}</div></section></div>`,
   rules: () => `<div class="veil"><section class="s"><h2>Правила</h2><ol class="rules">
     <li>Усі бачать картку теми із 16 слів. Одне з них секретне. Відкрий свою картку: там буде це слово або «Ти – шпигун». Шпигун знає лише тему.</li>
     <li>Починає ведучий. Кожен по черзі каже одне слово, пов'язане з секретним. Надто очевидне підкаже шпигуну, надто туманне зробить підозрюваним тебе. Повторювати чуже слово можна.</li>
     <li>Обговоріть, хто поводиться дивно. Кожен має на телефоні своє питання про секретне слово й гравця, якому його поставити. Щораунду питання нові. Першим питає ведучий, далі той, хто щойно відповів. Шпигуну доведеться вигадувати. Потім усі таємно голосують у телефоні, і результати відкриваються одразу в усіх. Якщо голосів порівну, вирішує ведучий. Якщо він сам серед підозрюваних, рішення переходить до наступного по черзі. Якщо вас семеро або більше, після слів картка теми закривається.</li>
     <li>Обрали не того – шпигун утік. Обрали шпигуна – він має одну спробу назвати секретне слово. У грі на трьох спроб дві.</li>
-    <li>Ведучий – теж гравець, але лише в нього на телефоні є пульт: підказки, позначки й таймер. Він переводить усіх на наступний крок, першим каже слово, першим питає і вирішує, якщо голосів порівну. Першого разу веде гравець 1, далі – шпигун попереднього раунду.</li></ol>
-    <div class="card pts"><div>Шпигун утік<b>йому +2</b></div><div>Спіймали, але він вгадав слово<b>йому +1</b></div><div>Спіймали, і він не вгадав<b>решті по +2</b></div></div>
+    <li>Шпигун може ризикнути до голосування: у своїй картці натиснути «Ризикнути» й назвати слово. Раунд одразу закінчується.</li>
+    <li>Від 6 гравців можна грати з двома шпигунами. Вони не знають одне одного, але очки отримують разом. Досить викрити одного.</li>
+    <li>Ведучий – теж гравець, але лише в нього на телефоні є пульт: підказки, позначки й таймер. Він переводить усіх на наступний крок, першим каже слово, першим питає і вирішує, якщо голосів порівну. Першого разу веде гравець 1, далі – шпигун попереднього раунду (якщо їх двоє, один із них).</li></ol>
+    <div class="card pts"><div>Шпигун утік<b>йому +2</b></div><div>Спіймали, але він вгадав слово<b>йому +1</b></div><div>Спіймали, і він не вгадав<b>решті по +2</b></div><div>Ризикнув і вгадав<b>йому +3</b></div><div>Ризикнув і схибив<b>решті по +2</b></div></div>
     <p>Гра триває, доки хтось не набере 5 очок. Якщо до 5 дійшли кілька гравців в одному раунді, перемагають усі вони.</p><p>Телефони оновлюються самі, поки є інтернет. Якщо зв'язок зник, гра підкаже, як проголосувати, показавши екрани.</p><div class="end">${btn('close', 'Зрозуміло')}</div></section></div>`,
   menu: () => `<div class="veil"><section class="s"><h2>Меню</h2>${S.scores.length ? board() : ''}${S.mode === 'own' ? live() ? btn('showcode', 'Показати QR і код', 'w') : `<div class="card rnd"><div><b>Раунд</b><br>Щось не збігається? Відскануй QR з телефона, де все правильно.</div><span><button data-a="shift" data-v="-1" aria-label="Попередній раунд">−</button>${S.round}<button data-a="shift" data-v="1" aria-label="Наступний раунд">+</button></span></div>${btn('showcode', 'Показати QR і код', 'w')}` : ''}${btn('rules', 'Правила', 'w')}${btn('quit', S.sure ? S.mode === 'own' ? 'Точно вийти? Повернутись можна за кодом ' + S.code : 'Точно вийти? Рахунок зникне' : 'Вийти з гри', 'w')}<div class="end">${btn('close', 'Повернутись до гри')}</div></section></div>`,
   qr: () => `<div class="veil"><section class="s"><h2>QR кімнати</h2><p>Для нових гравців і для тих, у кого збився раунд чи рахунок.</p><div class="qr" id="qr"></div><div class="codebig"><span class="big">${S.code}</span></div><div class="end">${btn('copy', 'Скопіювати запрошення', 'w')}${btn('close', 'Закрити')}</div></section></div>`
@@ -408,13 +465,16 @@ const draw = () => {
   fit(); drawQR(); tickClock(); save();
   if (net.room && JSON.stringify(myState()) !== net.last) say();
 };
-const go = (scr, sh = '') => { clearInterval(timer); const moved = scr !== S.scr || sh !== sheet; S.scr = scr; sheet = sh; draw();
+const go = (scr, sh = '') => { if (scr === 'ballot' && !S.vt) S.vt = Date.now(); clearInterval(timer); const moved = scr !== S.scr || sh !== sheet; S.scr = scr; sheet = sh; draw();
   if (moved) { scrollTo(0, 0); $('.veil')?.scrollTo(0, 0); $('#app').focus({ preventScroll: true }); }
   if (scr === 'count') { let k = 1; timer = setInterval(() => { k++; const el = $('#cd'); if (k < 4) el.textContent = k; else if (k === 4) { el.textContent = 'Показуй!'; el.classList.add('go'); } else if (k > 5) { S.open = 1; go('votes'); }; }, 800); } };
-const finish = out => { S.out = out; S.at = Date.now(); setTimeout(() => { if (S.scr === 'result' && !sheet) draw(); }, 5100); S.log[S.round] = S.names.map((_, i) => out === 'caught' ? (i === D.spy ? 0 : 2) : i === D.spy ? (out === 'fled' ? 2 : 1) : 0); tally(); go('result'); };
+const finish = out => { S.out = out; S.at = Date.now(); setTimeout(() => { if (S.scr === 'result' && !sheet) draw(); }, 5100); const pts = { fled: 2, lucky: 1, bold: 3 }[out];
+  S.log[S.round] = S.names.map((_, i) => D.spies.includes(i) ? pts || 0 : pts ? 0 : 2);
+  S.slog[S.round] = S.names.map((_, i) => [D.spies.includes(S.votes[i]) && !D.spies.includes(i) ? 1 : 0, S.d === i ? 1 : 0, D.spies.includes(i) && ['fled', 'bold'].includes(out) ? 1 : 0]);
+  tally(); go('result'); };
 
 const A = {
-  home: () => { const n = S.names; dropHash(); S = { ...fresh(), names: n }; go('home'); },
+  home: () => { const n = S.names; dropHash(); S = { ...fresh(), names: n, cfg: S.cfg }; go('home'); },
   setup: v => { msg = ''; S.mode = v; S.scores = []; go('setup'); },
   add: () => { S.names.push(''); draw(); $('#n' + (S.names.length - 1)).focus(); },
   del: v => { S.names.splice(v, 1); draw(); },
@@ -425,11 +485,11 @@ const A = {
     if (!S.code || count(S.code) !== S.names.length) S.code = newCode(S.names.length); if (S.mode === 'own') go('invite'); else start(); },
   seat: () => go('seat'), fill: () => go('fill'), sit: v => {
     const all = others(); if (all.some(g => g.s === +v) && S.sureSeat !== +v) { S.sureSeat = +v; draw(); return; }
-    const hi = all.filter(g => g.s >= 0 && g.sc.length).sort((a, b) => b.r - a.r)[0]; if (hi) { S.round = hi.r; S.late = hi.sc; }
+    const hi = all.filter(g => g.s >= 0 && g.sc.length).sort((a, b) => b.r - a.r)[0]; if (hi) { S.round = hi.r; S.late = hi.sc; S.lateS = hi.h; }
     S.sureSeat = -1; S.me = +v; dropHash(); start(); },
   join: () => { msg = ''; go('join'); },
   enter: () => { const c = $('#code').value.trim(); if (!/^[03-9]\d{4}$/.test(c)) { msg = 'Такого коду немає. Перевір усі п\'ять цифр.'; draw(); $('#code').value = c; $('#code').focus(); return; }
-    S = { ...fresh(), code: c, names: Array(count(c)).fill('') }; go('seat'); },
+    S = { ...fresh(), code: c, names: Array(count(c)).fill(''), wait: 1 }; go('seat'); },
   copy: async (_, el) => { try { await navigator.clipboard.writeText(`Граємо в «Гусак під прикриттям». Код кімнати ${S.code}: ${url()}`); el.textContent = 'Скопійовано'; } catch { el.textContent = 'Не вийшло. Продиктуй код ' + S.code; } },
   peek: v => { S.peek = +v; if (S.mode === 'own') S.saw = 1; go(S.scr, 'peek'); },
   hide: () => { if (S.scr !== 'pass') return go(S.scr); if (S.back) { S.back = 0; return go(S.from || 'table'); } S.seen++; if (S.seen >= S.names.length) go('table'); else { sheet = ''; go('pass'); } },
@@ -440,17 +500,18 @@ const A = {
     S.votes[(D.dealer + S.turn) % S.names.length] = p; S.turn++; go(S.turn < S.names.length ? 'hand' : 'votes'); },
   close2: () => { S.closed = 1; draw(); }, blame: v => verdict(+v),
   accuse: v => { S.pick = +v; draw(); }, confirm: () => verdict(S.pick),
-  guess: v => { S.gp = +v; draw(); }, try: () => { S.guesses.push(S.gp); resolve(); },
+  guess: v => { S.gp = +v; draw(); }, risky: () => { S.gp = -1; go(S.scr, 'risky'); }, dare: () => { const w = S.gp; S.gp = -1; sheet = ''; risk(S.mode === 'own' && D.spies.includes(S.me) ? S.me : D.spy, w); },
+  pack: v => { const m = S.cfg.m ^ 1 << v; if (m) S.cfg = { ...S.cfg, m }; draw(); }, spies: v => { S.cfg = { ...S.cfg, k: +v }; draw(); }, secs: v => { S.cfg = { ...S.cfg, v: +v }; draw(); }, try: () => { S.guesses.push(S.gp); resolve(); },
   next: () => { S.round++; begin(); }, win: () => go('win'), replay: () => { S.round++; reset(S.names.map(() => 0)); begin(); },
   tick: v => { const o = S.ok || []; S.ok = o.includes(+v) ? o.filter(x => x !== +v) : [...o, +v]; draw(); }, tip: () => { S.tip = !S.tip; draw(); }, clock: () => { S.till = S.till ? 0 : Date.now() + 120000; draw(); },
-  undo: () => { delete S.log[S.round]; tally(); S.pick = -1; S.guesses = []; S.shown = 0; S.d = -1; go(S.mode === 'pass' || filled() ? 'votes' : 'accuse'); }, shown: () => { S.shown = 1; draw(); },
+  undo: () => { delete S.log[S.round]; delete S.slog[S.round]; S.early = []; tally(); S.pick = -1; S.guesses = []; S.shown = 0; S.d = -1; go(S.mode === 'pass' || filled() ? 'votes' : 'accuse'); }, shown: () => { S.shown = 1; draw(); },
   menu: () => { S.sure = 0; go(S.scr, 'menu'); }, rules: () => go(S.scr, 'rules'), showcode: () => go(S.scr, 'qr'), close: () => go(S.scr),
   shift: v => { if (live()) return; S.round = Math.max(1, S.round + +v); begin(); sheet = 'menu'; draw(); },
   quit: () => { if (!S.sure) { S.sure = 1; draw(); } else A.home(); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
   // Випадковий подвійний тап не має відкрити чужу картку чи спалити спробу шпигуна.
-  const quick = ['add', 'del', 'shift', 'tick', 'accuse', 'guess'].includes(b.dataset.a), now = performance.now();
+  const quick = ['add', 'del', 'shift', 'tick', 'accuse', 'guess', 'pack', 'spies', 'secs'].includes(b.dataset.a), now = performance.now();
   if (!quick && now - tap < 400) return;
   tap = quick ? -999 : now; A[b.dataset.a](b.dataset.v, b); });
 document.addEventListener('input', e => { const m = /^n(\d+)$/.exec(e.target.id); if (m) { S.names[m[1]] = e.target.value; save(); } });
@@ -463,7 +524,7 @@ addEventListener('hashchange', fromHash);
 const boot = d => {
   let old = d?.s; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   if (old && V[old.scr] && Array.isArray(old.names) && old.names.length >= 3) S = { ...fresh(), ...old };
-  if (S.scr === 'count') S.scr = 'votes'; if (!Array.isArray(S.votes)) S.votes = S.names.map(() => -1);
+  if (!goodCfg(S.cfg)) S.cfg = CFG(); S.slog ||= {}; if (S.sbase?.length !== S.names.length) S.sbase = S.names.map(() => [0, 0, 0]); if (S.scr === 'count') S.scr = 'votes'; if (!Array.isArray(S.votes)) S.votes = S.names.map(() => -1);
   try { if (!fromHash()) go(S.scr); } catch { S = fresh(); go('home'); }
 };
 const hot = window.claude?.hot;
