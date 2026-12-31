@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Гусак під прикриттям</title>
+<meta name="claude:search" content="Українська гра для компанії 3–10 людей про прихованого шпигуна: усі, крім одного, знають секретне слово, кажуть по одній асоціації та голосують. Можна грати кожен зі свого телефона за кодом кімнати або передавати один телефон по колу. Рожевий плакат із гусьми, картки з темами та словами. Схожа на «Знайди шпигуна», The Chameleon, Spyfall.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6a3bf">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Sofia+Sans+Condensed:wght@700&family=Unbounded:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6a3bf,#34142f);--sun:light-dark(#ffd3dc,#6b2b56);--ink:light-dark(#2a1230,#ffeaf1);--card:light-dark(#fff,#4a2143);--cardink:light-dark(#2a1230,#fff3f7);--line:light-dark(#edd3de,#6d3c63);--soft:light-dark(#fde6ed,#3f1a39);--btn:light-dark(#2a1230,#ff8a3d);--btnink:light-dark(#fff,#2a1230);--hot:#ff7a2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.big{font-family:Unbounded,Onest,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere;max-width:100%}
+h1{font-size:clamp(28px,8.4vw,42px)}h2{font-size:clamp(23px,6.6vw,32px)}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#app{min-height:100%;outline:0}
+.s{max-width:520px;min-height:100vh;min-height:100svh;margin:auto;padding:12px 16px 18px;display:flex;flex-direction:column;gap:14px}
+.end{margin-top:auto;display:grid;gap:10px;padding-top:6px}
+.b{min-height:54px;padding:12px 18px;border-radius:16px;background:var(--btn);color:var(--btnink);font-weight:700;font-size:17px;width:100%}
+.b.w{background:var(--card);color:var(--cardink)}.b.t{background:none;color:inherit;min-height:44px;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.b:active{transform:scale(.98)}
+.card{background:var(--card);color:var(--cardink);border-radius:20px;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.home{padding:0;gap:0;max-width:none}.home .in{width:100%;max-width:520px;margin:0 auto;padding:22px 16px 0}
+.home .in p{margin-top:10px;font-size:17px;max-width:32ch}
+.pond{flex:1 1 230px;min-height:210px;position:relative;overflow:hidden}.pond svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shore{background:light-dark(#2a1230,#1d0a1b)}.shore .end{max-width:520px;margin:0 auto;padding:16px 16px 14px}
+.shore .b{background:var(--hot);color:#2a1230}.shore .b.w{background:#fff}.shore .b.t{background:none;color:#fff}
+.shore .row{display:grid;grid-template-columns:1fr 1fr}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}.top b{flex:1;font-size:15px;font-weight:600}.top small{display:block;font-size:13px;font-weight:400}.top small.ok::before{content:'';display:inline-block;width:8px;height:8px;border-radius:4px;background:#2fa84f;margin-right:6px}.wait{text-align:center}.tally{display:grid;gap:12px;margin:0;padding:16px;list-style:none}.tally li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-weight:700;font-size:18px;overflow-wrap:anywhere}.tally span{grid-column:1/-1;font-weight:400;font-size:15px}.tally i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.tally i::before{content:'';display:block;height:100%;width:var(--w);background:var(--hot);border-radius:5px}.giant{text-align:center;display:grid;align-content:center;gap:14px;flex:1;min-height:240px;background:var(--hot);color:#2a1230;border-radius:20px;padding:18px}.giant .big{font-size:clamp(30px,11vw,56px);overflow-wrap:anywhere}
+.ic{min-width:44px;height:44px;border-radius:14px;background:var(--card);color:var(--cardink);font-weight:700;padding:0 14px;font-size:15px}
+.names{display:grid;gap:8px;list-style:none;margin:0;padding:0}.names li{display:flex;gap:8px}
+input{width:100%;height:50px;border-radius:14px;border:2px solid transparent;background:var(--card);color:var(--cardink);padding:0 16px;font-size:17px}
+input::placeholder{color:light-dark(#8b6680,#c79bb8)}
+.code{font-size:36px!important;height:74px;text-align:center;letter-spacing:.16em;font-family:Unbounded,Onest,sans-serif}
+.err{font-weight:700}.err:empty{display:none}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pick button{min-height:62px;border-radius:16px;background:var(--card);color:var(--cardink);font-weight:700;font-size:17px;padding:8px 12px;overflow-wrap:anywhere}
+.pick button[aria-pressed=true],.pick button:active{background:var(--hot);color:#2a1230}
+.qr{background:#fff;color:#000;border-radius:20px;padding:14px;margin:auto;width:min(72vw,270px,36vh);min-width:190px;aspect-ratio:1}.qr svg{width:100%;height:100%;display:block}
+.codebig{text-align:center}.codebig .big{font-size:44px;letter-spacing:.08em;display:block}
+.topic{padding:12px 10px}.topic h2{font-size:clamp(18px,5.2vw,23px);padding:2px 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;font:700 16px/1.05 "Sofia Sans Condensed","Arial Narrow",sans-serif}
+.grid .c{min-height:clamp(44px,7.4vh,60px);border-radius:10px;background:var(--soft);color:inherit;display:grid;place-items:center;text-align:center;padding:3px 1px;font:inherit}
+.grid .c.l{font-size:14px;letter-spacing:-.02em}.grid .c.hit{background:var(--hot);color:#2a1230}.grid .c.no{opacity:.4;text-decoration:line-through}
+.back{width:100%;min-height:92px;border-radius:20px;background:var(--hot);color:#2a1230;display:flex;align-items:center;gap:14px;padding:0 18px 0 8px;text-align:left;overflow:hidden;font-weight:700;font-size:18px;line-height:1.25}
+.back svg{width:78px;height:104px;flex:none;align-self:flex-start;margin-top:6px}.back small{display:block;font-size:14px;font-weight:600}
+.role{width:100%;text-align:left;border-radius:16px;padding:11px 16px;background:var(--card);color:var(--cardink)}.role.you{background:var(--btn);color:var(--btnink);display:grid;gap:8px;text-align:left}.role.you span b{display:inline}.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.steps i{height:5px;border-radius:3px;background:currentColor;opacity:.25}.steps i.f{opacity:1}.ticks,.tools{display:flex;flex-wrap:wrap;gap:6px}.ticks button,.tools button{min-height:44px;border:1.5px solid currentColor;border-radius:12px;padding:6px 12px;font-weight:600;font-size:15px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ticks [aria-pressed=true]{background:var(--btnink);color:var(--btn)}.role b,.role span{display:block}.role span{font-size:15px}
+.ask .big{font-size:21px;line-height:1.25;margin:8px 0 4px}.ask .b{width:auto;padding:0}
+.order{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}.card .order li{background:var(--soft)}.order li{background:var(--card);color:var(--cardink);border-radius:10px;padding:6px 11px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.seats{justify-content:center}.order .in{background:var(--hot);color:#2a1230}.order:not(.seats) li:first-child{background:var(--hot);color:#2a1230}
+.cen{align-items:center;text-align:center}.cen .end,.cen .top{width:100%;text-align:left}.cen>svg{width:min(56vw,240px,34vh);height:auto;margin-top:auto}
+.cen .b{text-align:center}.cen.res>svg{width:min(36vw,150px,20vh)}
+.word{text-align:center;background:var(--hot);color:#2a1230;border-radius:20px;padding:20px 14px;min-height:190px;display:grid;align-content:center;gap:10px}.word .big{font-size:clamp(26px,8vw,38px);overflow-wrap:anywhere}
+.count{position:fixed;inset:0;display:grid;place-content:center;text-align:center;gap:18px;background:var(--hot);color:#2a1230;padding:20px}.count .big{font-size:min(44vw,220px);line-height:1}.count .big.go{font-size:min(13vw,64px)}
+.score{display:grid;gap:7px;margin:0;padding:14px 16px;list-style:none;text-align:left}.score li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 62px;align-items:center;gap:10px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.score b{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.pips{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.pips i{height:9px;border-radius:5px;background:var(--line)}.pips i.f{background:var(--hot)}
+.veil{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:5}
+.rules{margin:0;padding-left:22px;display:grid;gap:9px}.rules li::marker{font-weight:700}
+.pts{display:grid;gap:6px}.pts div{display:grid;grid-template-columns:1fr auto;gap:12px}.pts b{white-space:nowrap}
+.rnd{display:flex;align-items:center;gap:10px;justify-content:space-between}.rnd span{flex:none;display:flex;gap:8px;align-items:center;font-weight:700}
+.rnd button{flex:none;background:var(--soft);color:inherit;width:44px;height:44px;border-radius:12px;font-size:22px}
+@media(min-width:600px){.pond{min-height:280px}.pond svg{width:auto;aspect-ratio:4/3;left:50%;transform:translateX(-50%);overflow:visible}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="nk"><path d="M30 190C24 136 42 112 36 74 31 34 60 14 84 24 106 33 108 60 94 74 84 86 84 104 92 128 98 150 108 172 112 190Z"/></clipPath>
+<g id="gs"><g clip-path="url(#nk)"><path fill="#fff" d="M0 0h130v200H0z"/><path fill="#d9c6e4" d="M0 0h40c-8 20 14 40 12 78-2 36-14 60-8 122H0z"/><path fill="#d9c6e4" d="M78 84c14-2 18-10 20-16l4 20-14 22z"/></g>
+<path fill="#ff7a2f" d="M94 40c14-3 31 5 31 12 0 8-17 14-35 11z"/><path fill="#d9531a" d="M92 54c12 3 24 2 33-1-1 8-18 13-35 10z"/><circle cx="80" cy="44" r="5.5" fill="#2a1230"/><circle cx="82" cy="42" r="1.8" fill="#fff"/></g>
+<g id="spy"><use href="#gs"/><path fill="none" stroke="#2a1230" stroke-width="5" stroke-linecap="round" d="M66 42 40 36"/><circle cx="80" cy="44" r="14" fill="#bfe6f2" fill-opacity=".55" stroke="#2a1230" stroke-width="5"/><path fill="none" stroke="#2a1230" stroke-width="5" d="M94 40c4-4 8-4 12 0"/><circle cx="80" cy="44" r="5" fill="#2a1230"/><circle cx="82" cy="42" r="1.7" fill="#fff"/><path fill="#5b2a1c" d="M96 61c6-6 13-4 16 0 4-3 13-4 17 6-5 1-7 6-14 5-3 6-13 10-24 3 5-3 1-9 5-14z"/></g>
+</defs></svg>
+<main id="app" tabindex="-1"><section class="s home"><div class="in"><h1>Гусак під прикриттям</h1><p>Секретне слово знають усі, крім одного.</p></div></section></main>
+<div id="over"></div>
+<script src="qrcode.js"></script>
+<script src="mqtt.min.js"></script>
+<script>
+{
+// Адреса цієї гри: з неї складається запрошення і QR-код.
+const LINK = 'https://alex2909q.github.io/gusak/';
+const TOPICS = `Фрукти: Яблуко,Груша,Банан,Апельсин,Лимон,Ківі,Манго,Ананас,Персик,Слива,Виноград,Гранат,Кавун,Диня,Абрикос,Хурма
+Овочі: Картопля,Морква,Буряк,Цибуля,Часник,Огірок,Помідор,Перець,Капуста,Гарбуз,Кабачок,Баклажан,Редиска,Кукурудза,Горох,Броколі
+Українські страви: Борщ,Вареники,Голубці,Деруни,Сало,Узвар,Холодець,Банош,Куліш,Пампушки,Сирники,Кутя,Галушки,Крученики,Паска,Млинці
+Мешканці лісу: Вовк,Лисиця,Ведмідь,Заєць,Їжак,Білка,Олень,Кабан,Рись,Борсук,Бобер,Сова,Дятел,Лось,Видра,Зубр
+Саванна і джунглі: Лев,Тигр,Слон,Жираф,Зебра,Носоріг,Бегемот,Мавпа,Крокодил,Леопард,Гепард,Гієна,Антилопа,Папуга,Удав,Страус
+Ферма: Корова,Кінь,Свиня,Коза,Вівця,Курка,Півень,Качка,Гуска,Індик,Кролик,Віслюк,Бджоли,Трактор,Сіно,Сарай
+Під водою: Акула,Дельфін,Кит,Восьминіг,Медуза,Краб,Черепаха,Морж,Скат,Омар,Корал,Косатка,Тюлень,Водолаз,Мушля,Якір
+Міста України: Київ,Львів,Одеса,Харків,Дніпро,Запоріжжя,Чернівці,Ужгород,Полтава,Чернігів,Вінниця,Тернопіль,Луцьк,Херсон,Маріуполь,Ялта
+Країни: Італія,Франція,Японія,Єгипет,Бразилія,Канада,Індія,Китай,Греція,Іспанія,Мексика,Австралія,Норвегія,Туреччина,Польща,США
+Столиці: Париж,Лондон,Рим,Берлін,Мадрид,Токіо,Варшава,Прага,Відень,Афіни,Каїр,Оттава,Стокгольм,Лісабон,Пекін,Будапешт
+Професії: Лікар,Вчитель,Кухар,Пожежник,Пілот,Детектив,Перукар,Фермер,Суддя,Журналіст,Художник,Актор,Електрик,Водій,Архітектор,Стоматолог
+Спорт: Футбол,Баскетбол,Теніс,Бокс,Плавання,Гімнастика,Хокей,Волейбол,Біатлон,Гольф,Шахи,Дзюдо,Серфінг,Велоспорт,Фехтування,Біг
+Музичні інструменти: Гітара,Скрипка,Піаніно,Барабан,Флейта,Труба,Бандура,Арфа,Саксофон,Акордеон,Трембіта,Сопілка,Віолончель,Бубон,Орган,Цимбали
+На кухні: Холодильник,Плита,Чайник,Каструля,Сковорода,Ніж,Виделка,Ложка,Тостер,Блендер,Духовка,Тарілка,Фартух,Тертка,Друшляк,Раковина
+Вдома: Диван,Ліжко,Шафа,Стіл,Стілець,Килим,Люстра,Дзеркало,Телевізор,Полиця,Комод,Штори,Балкон,Сходи,Камін,Двері
+Одяг: Джинси,Сорочка,Сукня,Светр,Шапка,Шарф,Рукавички,Краватка,Піжама,Купальник,Пальто,Шкарпетки,Спідниця,Футболка,Вишиванка,Капелюх
+Транспорт: Потяг,Літак,Трамвай,Автобус,Метро,Велосипед,Самокат,Корабель,Таксі,Мотоцикл,Гелікоптер,Тролейбус,Човен,Ракета,Фургон,Фунікулер
+Школа: Дошка,Крейда,Щоденник,Дзвоник,Перерва,Директор,Парта,Підручник,Зошит,Контрольна,Їдальня,Спортзал,Глобус,Портфель,Лінійка,Випускний
+Офіс: Нарада,Принтер,Дедлайн,Кава,Зарплата,Відпустка,Начальник,Ноутбук,Пошта,Договір,Кулер,Календар,Звіт,Бухгалтер,Співбесіда,Корпоратив
+Казка: Дракон,Відьма,Принцеса,Лицар,Русалка,Фея,Гном,Велетень,Мавка,Водяник,Домовик,Чарівник,Єдиноріг,Замок,Скарб,Килим-літак
+Свята: Новий рік,Різдво,Великдень,Весілля,День народження,Геловін,Хрестини,Новосілля,Масниця,Миколай,8 Березня,Івана Купала,Ювілей,Карнавал,Випускний,День закоханих
+Погода: Дощ,Сніг,Гроза,Туман,Веселка,Вітер,Град,Спека,Мороз,Ожеледь,Ураган,Злива,Хмара,Сонце,Іній,Заметіль
+Космос: Сонце,Місяць,Марс,Сатурн,Комета,Астронавт,Телескоп,Супутник,Ракета,Чорна діра,Метеорит,Галактика,Прибулець,Невагомість,Орбіта,Затемнення
+На пляжі: Пісок,Парасолька,Рушник,Хвиля,Засмага,Рятувальник,Чайка,Морозиво,Волейбол,Катамаран,Кукурудза,Мушля,Окуляри,Медуза,Гамак,Буй
+У лікарні: Градусник,Укол,Бинт,Рентген,Хірург,Щеплення,Таблетка,Медсестра,Гіпс,Аптека,Палата,Рецепт,Швидка,Аналізи,Стетоскоп,Черга
+Аеропорт: Паспорт,Валіза,Пілот,Стюардеса,Посадка,Митниця,Затримка,Квиток,Черга,Ангар,Табло,Дьютіфрі,Багаж,Диспетчер,Трап,Ілюмінатор
+Ресторан: Офіціант,Меню,Чайові,Десерт,Шеф-кухар,Рахунок,Бармен,Столик,Серветка,Піца,Суші,Стейк,Салат,Соус,Вино,Бронювання
+Солодощі: Шоколад,Торт,Мед,Морозиво,Зефір,Халва,Льодяник,Еклер,Печиво,Вафлі,Мармелад,Круасан,Пончик,Желе,Карамель,Чизкейк
+Напої: Кава,Чай,Компот,Лимонад,Молоко,Какао,Пиво,Вино,Сік,Квас,Смузі,Кефір,Вода,Шампанське,Коктейль,Глінтвейн
+Кіножанри: Комедія,Жахи,Детектив,Мелодрама,Вестерн,Мюзикл,Бойовик,Фантастика,Трилер,Пригоди,Мультфільм,Казка,Драма,Аніме,Біографія,Катастрофа
+Хобі: Риболовля,В'язання,Фотографія,Танці,Читання,Садівництво,Кемпінг,Малювання,Відеоігри,Пазли,Йога,Караоке,Кулінарія,Гончарство,Альпінізм,Філателія
+Ігри та іграшки: Шахи,Карти,Лялька,М'яч,Кубики,Доміно,Пазл,Хованки,Скакалка,Дзиґа,Квач,Більярд,Боулінг,Дартс,Гойдалка,Конструктор
+Техніка: Смартфон,Ноутбук,Телевізор,Навушники,Пилосос,Праска,Фен,Дрон,Камера,Годинник,Робот,Принтер,Кондиціонер,Генератор,Павербанк,Роутер
+Майстерня: Молоток,Викрутка,Пилка,Дриль,Цвях,Сокира,Лопата,Рулетка,Драбина,Плоскогубці,Граблі,Пензель,Скотч,Ключ,Рубанок,Тачка
+Тіло людини: Серце,Мозок,Ніс,Вухо,Око,Коліно,Лікоть,Палець,Язик,Волосся,Зуби,Живіт,Спина,П'ята,Шкіра,Борода
+Емоції: Радість,Страх,Гнів,Смуток,Заздрість,Кохання,Сором,Нудьга,Подив,Гордість,Ревнощі,Надія,Тривога,Огида,Азарт,Спокій
+У місті: Банк,Театр,Музей,Ринок,Парк,Бібліотека,Вокзал,Кав'ярня,Цирк,Стадіон,Аптека,Церква,Міст,Фонтан,Світлофор,Зоопарк
+Дрібнота: Комар,Муха,Бджола,Метелик,Мураха,Павук,Сонечко,Жук,Равлик,Цвіркун,Оса,Тарган,Бабка,Гусінь,Черв'як,Кліщ
+Природа: Гора,Ріка,Озеро,Водоспад,Пустеля,Вулкан,Острів,Печера,Болото,Ліс,Поле,Океан,Льодовик,Каньйон,Степ,Джунглі
+Світ шпигунів: Пароль,Шифр,Перука,Парасоля,Сейф,Мікрофон,Бінокль,Стеження,Алібі,Відбитки,Погоня,Агент,Паспорт,Парашут,Отрута,Ліхтарик`
+  .split('\n').map(l => { const [t, w] = l.split(': '); return { t, w: w.split(',') }; });
+
+// Питання для обговорення: хто кого питає, теж випадає.
+const ASK = ["Тобі це подобається?", "Якого це кольору?", "Це більше для дітей чи для дорослих?", "Це приємне чи неприємне?", "З якою порою року це пов'язано?", "Як часто ти з цим стикаєшся?", "Це голосне чи тихе?", "Це може бути небезпечно?", "Це сучасне чи старовинне?", "Який запах тобі це нагадує?", "Кому з нас це підходить найбільше?", "З яким місцем це пов'язано?", "Це радше для свята чи для буднів?", "Про це є приказка чи пісня?", "Без цього можна прожити?", "Про це краще зняти комедію чи трилер?", "Це тепле чи холодне?", "Це велике чи маленьке?", "Хто про це знає найбільше?", "Що про це сказала б твоя бабуся?", "Яке почуття це викликає?", "Це дорого обходиться?", "Це більше про день чи про ніч?", "Що ти про це знаєш зі школи?", "На що це схоже?", "Це швидке чи повільне?", "З цим краще самому чи в компанії?", "Який звук ти чуєш, коли про це думаєш?", "Коли тобі востаннє таке траплялося?", "Що в цьому найкраще?", "Що в цьому найгірше?", "Якої це форми?", "Це більше про роботу чи про відпочинок?", "Про це частіше говорять чи мовчать?", "Від цього можна втомитися?", "Яка тварина тобі це нагадує?", "Це можна показати жестом?", "Це просте чи складне?", "Сто років тому це вже було?", "Про що треба знати наперед?"];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const WIN = 5, KEY = 'gusak-v1';
+
+// ── Роздача. Той самий код і раунд дають однаковий розклад на кожному телефоні.
+const rng = str => {
+  let h = 1779033703 ^ str.length;
+  for (const c of str) { h = Math.imul(h ^ c.charCodeAt(0), 3432918353); h = h << 13 | h >>> 19; }
+  return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+};
+const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const deal = (code, round, n) => {
+  const r = rng(code + '|' + round); r(); r();
+  const spy = Math.floor(r() * n), hit = Math.floor(r() * 16);
+  const topic = TOPICS[shuffle([...TOPICS.keys()], rng(code + '|теми'))[(round - 1) % TOPICS.length]];
+  return { spy, hit, topic, dealer: round > 1 ? deal0(code, round - 1, n) : 0 };
+};
+// Гравці утворюють випадкове коло: кожен питає одного й відповідає одному, питання в усіх різні.
+const asked = () => {
+  const n = S.names.length, r = rng(`${S.code}|${S.round}|питання`); r();
+  const ring = shuffle([...Array(n).keys()], r), list = shuffle([...ASK], rng(S.code + '|питання'));
+  const p = S.mode === 'own' ? ring.indexOf(S.me) : (ring.indexOf(D.dealer) + (S.q || 0)) % n, a = ring[p];
+  // Питання не повторюються, доки не вийдуть усі 40.
+  return { line: ring.map((_, i) => ring[(ring.indexOf(D.dealer) + i) % n]), a, b: ring[(p + 1) % n], t: list[(a + (S.round - 1) * n) % ASK.length], from: ring[(p + n - 1) % n] };
+};
+const deal0 = (code, round, n) => { const r = rng(code + '|' + round); r(); r(); return Math.floor(r() * n); };
+
+// ── Стан
+const fresh = () => ({ scr: 'home', mode: 'own', code: '', names: ['', '', '', ''], me: 0, round: 1, scores: [], base: [], log: {}, seen: 0, back: 0, guesses: [], out: '' });
+let S = fresh(), D = null, timer = 0, tap = -999, sheet = '', msg = '';
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const count = code => +code[0] || 10;
+const nm = i => S.names[i]?.trim() || 'Гравець ' + (i + 1);
+const newCode = n => String(n % 10) + String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+const tally = () => { S.scores = S.base.map((x, i) => x + Object.values(S.log).reduce((a, g) => a + g[i], 0)); };
+const reset = base => { S.base = base; S.log = {}; tally(); };
+const start = () => { reset(S.late || S.names.map(() => 0)); if (!S.late) S.round = 1; begin(); };
+const begin = () => { S.pick = -1; S.vote = -1; S.votes = S.names.map(() => -1); S.closed = 0; S.d = -1; S.gp = -1; S.saw = 0; S.turn = 0; S.open = 0; S.ok = []; S.till = 0; S.guesses = []; S.shown = 0; S.out = ''; S.q = 0; S.seen = 0; S.back = 0; go(S.mode === 'own' ? 'table' : 'pass'); };
+
+// Імена їдуть у посиланні разом із кодом, тому друзі просто обирають себе.
+const ABC = "абвгґдеєжзиіїйклмнопрстуфхцчшщьюяыэъё' -.0123456789abcdefghijklmnopqrstuvwxyz";
+const pack = s => [...s.trim().toLowerCase().replace(/[’ʼ`]/g, "'")].map(c => ABC.indexOf(c)).filter(i => i >= 0).map(i => i.toString(36).padStart(2, '0')).join('') || 'x';
+const unpack = s => s === 'x' ? '' : (s.match(/../g) || []).map(p => ABC[parseInt(p, 36)] || '').join('').slice(0, 12).replace(/(^|[ -])(.)/g, (_, a, b) => a + b.toUpperCase());
+const invite = () => {
+  const end = ['result', 'win'].includes(S.scr), over = S.scores.some(x => x >= WIN), play = S.scores.length;
+  return `room-${S.code}-${play ? S.round + end : 1}x${play && !(end && over) ? S.scores.map(x => x.toString(36)).join('') : '0'.repeat(S.names.length)}-` + S.names.map(pack).join('-');
+};
+const fromHash = () => {
+  const m = /^#room-([03-9]\d{4})-(\d{1,4})x([0-9a-z]{3,10})((?:-[a-z0-9]+)*)$/.exec(location.hash), n = m && count(m[1]);
+  if (!m || m[3].length !== n || m[2] < 1) return false;
+  const round = +m[2], scores = [...m[3]].map(c => parseInt(c, 36));
+  if (S.code === m[1] && S.mode === 'own' && S.scores.length) {
+    const l = m[4].split('-').slice(1).map(unpack), named = S.names.map((x, i) => l[i] || x), renamed = named.join() !== S.names.join();
+    S.names = named; dropHash();
+    if (round < S.round || round === S.round && (S.out || scores.join() === S.scores.join())) { if (renamed) draw(); return false; }
+    S.round = round; reset(scores); begin(); return true;
+  }
+  const list = m[4].split('-').slice(1).map(unpack);
+  S = { ...fresh(), code: m[1], round, late: scores, names: [...Array(n)].map((_, i) => list[i] || '') };
+  go('seat'); return true;
+};
+const dropHash = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch {} };
+
+// ── Деталі екранів
+const goose = id => `<svg viewBox="20 8 112 182" aria-hidden="true"><use href="#${id}"/></svg>`;
+const grid = o => `<div class="grid">${D.topic.w.map((w, i) => {
+  const k = `c ${w.split(/[ -]/).some(x => x.length > 10) ? 'l' : ''} ${o?.hit === i ? 'hit' : ''} ${o?.no?.includes(i) ? 'no' : ''} ${o?.on === i ? 'hit' : ''}`;
+  return o?.act ? `<button class="${k}" data-a="${o.act}" data-v="${i}" ${o.no?.includes(i) ? 'disabled' : ''}>${esc(w)}</button>` : `<div class="${k}">${esc(w)}</div>`;
+}).join('')}</div>`;
+const topic = o => `<div class="card topic"><h2>${esc(D.topic.t)}</h2>${grid(o)}</div>`;
+const top0 = () => `<div class="top"><b>Кімната ${S.code}</b></div>`;
+const top = t => `<div class="top"><b>${t}</b><button class="ic" data-a="menu">Меню</button></div>`;
+const btn = (a, t, c = '', v = '') => `<button class="b ${c}" data-a="${a}" data-v="${v}">${t}</button>`;
+const head = () => S.mode === 'own' ? `Раунд ${S.round} · кімната ${S.code}<small class="${live() ? 'ok' : ''}">${live() ? `На зв'язку ${S.names.filter((_, i) => present(i)).length} з ${S.names.length}` : online() ? 'Чекаємо інших' : 'Без зв\'язку, граємо вручну'}</small>` : `Раунд ${S.round}`;
+const order = () => `<ol class="order">${S.names.map((_, i) => `<li>${esc(nm((D.dealer + i) % S.names.length))}</li>`).join('')}</ol>`;
+const board = () => `<ul class="score card">${S.names.map((_, i) => i).sort((a, b) => S.scores[b] - S.scores[a]).map(i => `<li><span>${esc(nm(i))}</span><div class="pips">${[...Array(WIN)].map((_, k) => `<i class="${k < S.scores[i] ? 'f' : ''}"></i>`).join('')}</div><b>${S.scr === 'result' && S.log[S.round]?.[i] ? `+${S.log[S.round][i]} = ` : ''}${S.scores[i]}</b></li>`).join('')}</ul>`;
+const big = () => S.names.length > 6;
+const lead = () => S.mode === 'own' && S.me === D.dealer;
+// Кроки раунду: що робить ведучий, що далі, підказка ведучому і що бачать решта.
+const STEP = {
+  table: ['Слова', 'Коли всі подивились свої картки, назви слово першим, далі по черзі. Позначай, хто вже сказав.', 'питання по колу', 'Слово можна повторювати. Якщо хтось назвав саме секретне слово, хай замінить його. Якщо в когось інша тема, хай відсканує QR з твого меню.', 'Подивись свою картку. Коли дійде черга, назви одне слово, пов\'язане із секретним.'],
+  talk: ['Питання', 'Постав своє питання першим. Хто відповів, той питає наступним. Імена нижче стоять у порядку питань: позначай, хто вже питав.', 'голосування', 'Не затягуй: одне питання, одна коротка відповідь. Коли коло закрите, увімкни таймер і дай усім посперечатися. Хто відповідає надто загально, той підозрілий.', 'Першим питає ведучий. Відповів – питай своє.'],
+  ballot: ['Голосування', 'Обери, хто, на твою думку, шпигун. Голоси таємні, доки не проголосують усі.', 'результати голосування', 'Не радьтеся під час голосування. За себе голосувати не можна.', 'Обери, хто, на твою думку, шпигун. Голоси відкриються, коли проголосують усі.'],
+  votes: ['Результати', 'Коли всі проголосують, голоси відкриються на всіх телефонах. Потім покажи, хто шпигун.', 'якщо це шпигун, він вгадує слово, якщо ні – одразу рахунок', 'Нічия? Вирішує ведучий. Якщо він сам серед підозрюваних, рішення переходить до наступного по черзі.', 'Голоси відкриються на всіх телефонах одночасно.'],
+  accuse: ['Голосування', 'Усі показують свої екрани. Порахуй голоси й назви ім\'я вголос. Усі обирають те саме ім\'я.', 'якщо це шпигун, він вгадує слово, якщо ні – одразу рахунок', 'Нічия? Вирішуєш ти. Якщо ти серед підозрюваних, рішення переходить до наступного по черзі.', 'Ведучий порахує голоси й назве ім\'я, обери саме його. Нічия? Вирішує ведучий.'],
+  guess: ['Остання спроба', 'Попроси шпигуна назвати слово вголос, решта мовчить. Потім він торкається цього слова у своєму телефоні.', 'рахунок', 'Рахується те, що шпигун сказав уголос, а не думки вголос інших.', 'Шпигун називає слово вголос. Не підказуй.'],
+  result: ['Рахунок', 'Рахунок у всіх однаковий. Новий раунд починає новий ведучий.', 'новий раунд і новий ведучий', 'Не допомогло? На початку наступного раунду хай відсканує QR з твого меню: рахунок і раунд вирівняються.', 'Новий раунд починає новий ведучий.']
+};
+
+// ── Зв'язок. Телефони однієї кімнати обмінюються станом через публічні MQTT-сервери.
+// Кожен шле свій повний стан; нічого не зберігається. Без зв'язку гра працює вручну.
+const SERVERS = window.GUSAK_SERVERS || ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+const net = { id: '', room: '', peers: new Map(), cl: [], sig: '' };
+try { net.id = sessionStorage.getItem('gusak-id') || ''; } catch {}
+if (!net.id) { net.id = Math.random().toString(36).slice(2, 12); try { sessionStorage.setItem('gusak-id', net.id); } catch {} }
+const RANK = { table: 0, talk: 1, count: 2, ballot: 2, votes: 2, accuse: 2, guess: 3, result: 4, win: 4 };
+const playing = () => S.mode === 'own' && S.scr in RANK && S.scores.length > 0;
+const before = () => S.base.map((x, i) => x + Object.entries(S.log).reduce((a, [k, g]) => a + (+k === S.round ? 0 : g[i]), 0));
+const myState = () => ({ s: playing() ? S.me : -1, r: S.round, st: playing() ? RANK[S.scr] : -1, k: S.saw ? 1 : 0, v: S.vote ?? -1, c: S.closed ? 1 : 0, d: S.d ?? -1, w: S.guesses, sc: playing() ? before() : [], n: S.names.map(x => x.trim()) });
+const isInt = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+const valid = (g, n) => g && isInt(g.s, -1, n - 1) && isInt(g.r, 1, 9999) && isInt(g.st, -1, 4) && isInt(g.v, -1, n - 1) && isInt(g.d, -1, n - 1)
+  && Array.isArray(g.w) && g.w.length < 3 && g.w.every(x => isInt(x, 0, 15)) && Array.isArray(g.sc) && (g.sc.length === 0 || g.sc.length === n) && g.sc.every(x => isInt(x, 0, 99))
+  && Array.isArray(g.n) && g.n.length === n && g.n.every(x => typeof x === 'string');
+const say = () => { if (!net.room) return; const m = JSON.stringify(myState()); for (const c of net.cl) if (c.connected) c.publish(net.topic + net.id, m); net.last = m; };
+const leave = () => { for (const c of net.cl) { try { if (c.connected) c.publish(net.topic + net.id, ''); c.end(); } catch {} } net.cl = []; net.room = ''; net.peers.clear(); net.sig = ''; };
+const join = code => {
+  if (net.room === code || !window.mqtt) return;
+  leave(); net.room = code; net.topic = `gusak-pid-prykryttiam/1/${code}/`;
+  net.cl = SERVERS.map(u => {
+    const c = mqtt.connect(u, { reconnectPeriod: 2500, connectTimeout: 8000, keepalive: 20, clean: true, will: { topic: net.topic + net.id, payload: '', qos: 0, retain: false } });
+    c.on('connect', () => c.subscribe(net.topic + '+', () => { say(); sync(); }));
+    c.on('message', (t, m) => {
+      const id = t.slice(net.topic.length); if (id === net.id || !t.startsWith(net.topic)) return;
+      const txt = m.toString(); if (!txt) return;
+      let g; try { if (txt.length < 3000) g = JSON.parse(txt); } catch {}
+      if (!valid(g, S.names.length)) return;
+      const fresh = !net.peers.has(id); net.peers.set(id, { g, t: Date.now() }); if (fresh) say(); sync();
+    });
+    c.on('close', () => sync()); c.on('error', () => {});
+    return c;
+  });
+};
+const online = () => net.cl.some(c => c.connected);
+const others = () => [...net.peers.values()].filter(p => Date.now() - p.t < 13000).map(p => p.g);
+const at = seat => others().find(g => g.s === seat && g.r === S.round);
+const present = seat => seat === S.me || others().some(g => g.s === seat);
+const live = () => S.mode === 'own' && online() && others().some(g => g.s >= 0);
+// Хто натискає: сам гравець, якщо він на зв'язку, інакше ведучий, інакше я.
+const ctl = seat => !live() ? S.me : present(seat) ? seat : present(D.dealer) ? D.dealer : S.me;
+const mineToDo = seat => S.mode === 'pass' || ctl(seat) === S.me;
+let syncing = false;
+const sync = () => {
+  if (syncing || !net.room) return; syncing = true;
+  try {
+    const all = others();
+    if (!S.names.some(x => x.trim())) { const g = all.find(g => g.n.some(x => x.trim())); if (g && S.scr !== 'fill') S.names = g.n.map(x => x.slice(0, 12)); }
+    if (playing()) {
+      const hi = all.filter(g => g.s >= 0 && g.sc.length && g.r > S.round).sort((a, b) => b.r - a.r)[0];
+      if (hi) { S.round = hi.r; reset(hi.sc); begin(); }
+      const lead = at(D.dealer), same = all.filter(g => g.s >= 0 && g.r === S.round);
+      if (lead && lead.st === 0 && S.scr === 'table' && lead.sc.length && lead.sc.join() !== before().join()) reset(lead.sc);
+      for (const g of same) if (g.v >= 0 && g.v !== g.s) S.votes[g.s] = g.v;
+      if (same.some(g => g.c)) S.closed = 1;
+      if (lead && lead.st > RANK[S.scr] && lead.st <= 2) go(['table', 'talk', 'ballot'][lead.st], sheet === 'peek' ? '' : sheet);
+      const d = same.find(g => g.d >= 0); if (d && RANK[S.scr] <= 2) verdict(d.d);
+      const w = same.find(g => g.w.length > S.guesses.length); if (w && S.scr === 'guess') { S.guesses = [...w.w]; resolve(); }
+    }
+    const sig = JSON.stringify([online(), all.map(g => [g.s, g.k, g.r === S.round && g.v >= 0, g.r]).sort(), S.votes, S.names, S.closed]);
+    if (sig !== net.sig) { net.sig = sig; if (!sheet && ['invite', 'seat', 'table', 'talk', 'ballot', 'votes', 'guess', 'result'].includes(S.scr)) draw(); }
+  } finally { syncing = false; }
+  if (JSON.stringify(myState()) !== net.last) say();
+};
+setInterval(() => { if (net.room) { say(); sync(); } }, 4000);
+let hid = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) hid = Date.now(); else if (net.room && Date.now() - hid > 8000) { const c = net.room; leave(); join(c); } });
+
+// ── Голоси
+const filled = () => S.votes.every(v => v >= 0) || S.closed;
+const count2 = () => {
+  const n = S.names.length, c = S.names.map((_, i) => S.votes.filter(v => v === i).length), top = Math.max(...c), tied = c.map((x, i) => x === top ? i : -1).filter(i => i >= 0);
+  // Нічия: вирішує ведучий, а якщо він серед підозрюваних – перший непідозрюваний після нього.
+  const line = S.names.map((_, i) => (D.dealer + i) % n), judge = tied.length < 2 ? D.dealer : line.find(i => !tied.includes(i)) ?? D.dealer;
+  return { c, top, tied, judge };
+};
+const verdict = p => { S.d = p; S.pick = -1; S.guesses = []; S.gp = -1; if (p === D.spy) go('guess'); else finish('fled'); };
+const resolve = () => { if (S.guesses.at(-1) === D.hit) finish('lucky'); else if (S.names.length === 3 && S.guesses.length < 2) { S.gp = -1; go('guess'); } else finish('caught'); };
+const waiting = (who, what) => `<p class="wait">${what} <b>${esc(nm(who))}</b>.</p>`;
+const PATH = ['table', 'talk', 'ballot', 'votes', 'guess', 'result'];
+const host = () => S.mode === 'pass' || lead();
+const seen = () => { const n = S.names.length, out = S.names.map((_, i) => i).filter(i => !present(i)), k = S.names.filter((_, i) => i === S.me ? S.saw : at(i)?.k).length;
+  return `Подивились картку: ${k} з ${n}.${out.length ? ` Не на зв'язку: ${out.map(i => esc(nm(i))).join(', ')}.` : ''}`; };
+const nextBtn = (a, t) => live() && !lead() && present(D.dealer) ? waiting(D.dealer, 'Далі всіх переведе') : btn(a, t);
+const role = () => {
+  const [name, now, next, tip, all] = STEP[S.scr], n = PATH.indexOf(S.scr === 'accuse' ? 'votes' : S.scr) + 1, who = esc(nm(D.dealer));
+  if (!host()) return `<div class="role"><b>${name}. Ведучий: ${who}</b><span>${all}</span></div>`;
+  const list = S.scr === 'table' ? S.names.map((_, i) => (D.dealer + i) % S.names.length) : S.scr === 'talk' ? asked().line : [], ok = S.ok || [];
+  return `<div class="role you"><b>${S.mode === 'own' ? 'Ти ведучий' : `Ведучий ${who}`}: ${name.toLowerCase()}</b><div class="steps">${PATH.map((_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</div><span>${now}</span>${S.scr === 'table' && live() ? `<span><b>${seen()}</b></span>` : ''}
+    ${list.length ? `<div class="ticks">${list.map(i => `<button data-a="tick" data-v="${i}" aria-pressed="${ok.includes(i)}">${ok.includes(i) ? '✓ ' : ''}${esc(nm(i))}</button>`).join('')}</div>` : ''}
+    <span><b>Далі:</b> ${next}</span>${S.tip ? `<span><b>Підказка:</b> ${tip}</span>` : ''}
+    <div class="tools"><button data-a="tip">${S.tip ? 'Сховати підказку' : 'Підказка'}</button>${S.scr === 'talk' ? `<button data-a="clock" id="clock">${S.till ? '' : 'Таймер на 2 хв'}</button>` : ''}</div></div>`;
+};
+const tickClock = () => { const el = $('#clock'); if (!el || !S.till) return; const left = Math.ceil((S.till - Date.now()) / 1000); el.textContent = left > 0 ? `Зупинити ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : 'Час вийшов, голосуймо'; };
+setInterval(tickClock, 500);
+const mine = () => S.mode === 'own' ? `<button class="back" data-a="peek" data-v="${S.me}">${goose('gs')}<span>Твоя картка, ${esc(nm(S.me))}<small>Торкнись, щоб підглянути</small></span></button>` : '';
+
+const V = {
+  home: () => `<section class="s home"><div class="in"><h1>Гусак під прикриттям</h1><p>Секретне слово знають усі, крім одного.</p></div>
+    <div class="pond"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Зграя гусей на ставку, один у накладних окулярах із вусами">
+      <circle cx="205" cy="150" r="138" fill="var(--sun)"/>
+      <path d="M-400 214c90-26 170-8 250-18s150-30 240-10 160 10 250-6 220 0 460 22v98H-400z" fill="light-dark(#d9779c,#54204a)"/>
+      <g fill="none" stroke="light-dark(#8c2f5c,#8c3f72)" stroke-width="5" stroke-linecap="round"><path d="M22 262C24 200 16 160 26 112M40 262c0-50 10-80 4-122M372 262c-2-60 10-100 0-146M356 262c0-40-8-70-2-104"/></g>
+      <g fill="light-dark(#6b1f45,#b3598f)"><rect x="19" y="84" width="13" height="42" rx="6.5"/><rect x="38" y="114" width="12" height="36" rx="6"/><rect x="366" y="86" width="13" height="44" rx="6.5"/><rect x="348" y="130" width="12" height="36" rx="6"/></g>
+      <g transform="translate(20 116)"><use href="#gs"/><path fill="#7a4fd0" d="M34 104c18 10 38 10 54 0l4 18c-18 10-42 10-60 0z"/></g>
+      <g transform="translate(396 108) scale(-1 1)"><use href="#gs"/><path fill="#2a1230" d="M36 32C44 12 72 4 92 22l-6 6C70 16 52 22 44 36z"/><rect x="30" y="34" width="20" height="30" rx="9" fill="#ff7a2f"/></g>
+      <g transform="translate(118 44) scale(1.32)"><use href="#spy"/></g>
+      <path d="M-400 270c60-12 100 8 160 0s110-10 170 0 100-10 160 0 100 8 160 0 110-10 170 0 200 0 380 0v40H-400z" fill="light-dark(#2a1230,#1d0a1b)"/></svg></div>
+    <div class="shore"><div class="end">${btn('setup', 'Створити кімнату', '', 'own')}${btn('join', 'Увійти за кодом', 'w')}<div class="row">${btn('setup', 'Один телефон', 't', 'pass')}${btn('rules', 'Правила', 't')}</div></div></div></section>`,
+  setup: () => `<section class="s"><div class="top"><button class="ic" data-a="home">Назад</button></div><h2>Хто грає?</h2><p>${S.mode === 'own' ? 'Від 3 до 10 гравців. Кожен гратиме зі свого телефона.' : 'Від 3 до 10 гравців. Телефон передаватимете по колу.'} Впиши імена в тому порядку, як сидите.</p>
+    <ul class="names">${S.names.map((n, i) => `<li><input id="n${i}" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Гравець ${i + 1}" placeholder="Гравець ${i + 1}" value="${esc(n)}">${S.names.length > 3 ? `<button class="ic" data-a="del" data-v="${i}" aria-label="Прибрати гравця ${i + 1}">✕</button>` : ''}</li>`).join('')}</ul>
+    <p class="err" role="alert">${msg}</p>${S.names.length < 10 ? btn('add', 'Додати гравця', 'w') : ''}<div class="end">${btn('make', S.mode === 'own' ? 'Далі: запросити' : 'Роздати картки')}</div></section>`,
+  invite: () => `<section class="s"><div class="top"><button class="ic" data-a="setup" data-v="own">Назад</button></div><h2>Клич друзів</h2><p>Хай наведуть камеру на QR або відкриють посилання. Хто вже в грі, підсвітиться нижче.</p><div class="qr" id="qr"></div>
+    <div class="codebig"><span class="big">${S.code}</span></div><ol class="order seats">${S.names.map((_, i) => `<li class="${others().some(g => g.s === i) ? 'in' : ''}">${others().some(g => g.s === i) ? '✓' : i + 1 + '.'} ${esc(nm(i))}</li>`).join('')}</ol><div class="end">${btn('copy', 'Скопіювати запрошення', 'w')}${btn('seat', 'Обрати себе')}</div></section>`,
+  join: () => `<section class="s"><div class="top"><button class="ic" data-a="home">Назад</button></div><h2>Код кімнати</h2><p>П'ять цифр з екрана того, хто створив гру.</p><input class="code" id="code" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="Код кімнати" placeholder="00000"><p class="err" role="alert">${msg}</p><div class="end">${btn('enter', 'Увійти')}</div></section>`,
+  seat: () => `<section class="s"><div class="top"><b>Кімната ${S.code}</b><button class="ic" data-a="home">Вийти</button></div><h2>Хто ти?</h2><p>${S.names.some(x => x.trim()) ? 'Обери себе. Кожне ім\'я може взяти лише одна людина.' : 'Імена з\'являться, щойно телефон знайде інших гравців. Якщо ні, запитай свій номер у того, хто створив гру.'}</p><div class="pick">${S.names.map((_, i) => `<button data-a="sit" data-v="${i}">${S.names.some(x => x.trim()) ? `${i + 1}. ` : ''}${esc(nm(i))}${others().some(g => g.s === i) ? '<br><small>вже в грі</small>' : ''}</button>`).join('')}</div>${S.names.some(x => x.trim()) ? '' : `<div class="end">${btn('fill', 'Вписати імена', 'w')}</div>`}</section>`,
+  fill: () => `<section class="s">${top0()}<h2>Імена гравців</h2><p>Впиши в тому ж порядку, що й на телефоні того, хто створив гру.</p><ul class="names">${S.names.map((n, i) => `<li><input id="n${i}" maxlength="12" autocomplete="off" autocapitalize="words" aria-label="Гравець ${i + 1}" placeholder="Гравець ${i + 1}" value="${esc(n)}"></li>`).join('')}</ul><div class="end">${btn('seat', 'Готово')}</div></section>`,
+  pass: () => { const p = S.back ? S.back - 1 : (D.dealer + S.seen) % S.names.length;
+    return `<section class="s cen">${top(head())}${goose('gs')}<h2>Передай телефон: ${esc(nm(p))}</h2><p>Решта не підглядає.</p><div class="end">${btn('peek', `Я ${esc(nm(p))}, показати картку`, '', p)}</div></section>`; },
+  table: () => `<section class="s">${top(head())}${S.mode === 'own' && others().some(g => g.s === S.me) ? `<div class="card"><p class="err">Хтось іще обрав «${esc(nm(S.me))}». Один із вас має вибрати інше ім\'я.</p>${btn('seat', 'Обрати інше ім\'я', 'w')}</div>` : ''}${role()}${topic()}
+    ${mine()}
+    ${host() ? '' : `<div class="card"><p style="margin-bottom:9px">Черга слів, починає ${esc(nm(D.dealer))}:</p>${order()}</div>`}
+    <div class="end">${nextBtn('talk', 'Усі сказали слово')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}</div></section>`,
+  talk: () => { const q = asked();
+    return `<section class="s">${top(head())}<h2>Хто поводиться дивно?</h2>${role()}<div class="card ask"><p>${S.mode === 'own' ? 'Твоє питання. Запитай:' : `Питає <b>${esc(nm(q.a))}</b>, відповідає`} <b>${esc(nm(q.b))}</b></p><p class="big">${esc(q.t)}</p><p>Це про секретне слово. Відповідати коротко, саме слово не називати.${S.mode === 'own' ? ` Тебе запитає <b>${esc(nm(q.from))}</b>.` : ''}</p>${S.mode === 'pass' && (S.q || 0) < S.names.length - 1 ? '<button class="b t" data-a="ask">Наступний гравець</button>' : ''}</div>${big() ? '' : topic()}${mine()}
+    ${big() ? '<p>Вас семеро або більше, тому картку теми закрито.</p>' : ''}<div class="end">${nextBtn('vote', 'До голосування')}${S.mode === 'pass' ? btn('forgot', 'Хтось забув слово', 't') : ''}</div></section>`; },
+  forgot: () => `<section class="s">${top(head())}<h2>Хто забув?</h2><div class="pick">${S.names.map((_, i) => `<button data-a="again" data-v="${i}">${esc(nm(i))}</button>`).join('')}</div><div class="end">${btn(S.from, 'Повернутись', 'w')}</div></section>`,
+  count: () => `<div class="count" aria-live="assertive"><p>Приготуйтесь показати свої екрани</p><span class="big" id="cd">1</span></div>`,
+  hand: () => { const p = (D.dealer + S.turn) % S.names.length;
+    return `<section class="s cen">${top(head())}${goose('gs')}<h2>Передай телефон: ${esc(nm(p))}</h2><p>Голосуємо таємно, решта не підглядає.</p><div class="end">${btn('hand', `Я ${esc(nm(p))}, голосую`)}</div></section>`; },
+  ballot: () => { const me = S.mode === 'pass' ? (D.dealer + S.turn) % S.names.length : S.me;
+    return `<section class="s">${top(head())}<h2>${S.mode === 'pass' ? esc(nm(me)) + ', хто' : 'Хто'} шпигун?</h2>${S.mode === 'pass' ? '' : role()}<div class="pick">${S.names.map((_, i) => i === me ? '' : `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div>
+      <div class="end">${S.pick >= 0 ? btn('cast', `Голосую: ${esc(nm(S.pick))}`) : '<p class="wait">Обери одного гравця.</p>'}</div></section>`; },
+  votes: () => {
+    if (S.mode === 'own' && !live() && !filled()) return `<section class="s">${top(head())}<h2>Голос записано</h2>${S.open ? `<div class="giant"><span>Мій голос</span><span class="big">${esc(nm(S.vote))}</span></div>` : '<p>Зв\'язку між телефонами немає, тож показуємо екрани. Коли ведучий дорахує до трьох, натисни кнопку й покажи екран усім.</p>'}
+      <div class="end">${S.open ? btn('manual', 'Далі: кого обрали') : btn('reveal', 'Показати мій голос')}${lead() && !S.open ? btn('count', 'Почати відлік', 'w') : ''}</div></section>`;
+    if (!filled()) { const miss = S.names.map((_, i) => i).filter(i => S.votes[i] < 0), idle = miss.filter(present);
+      return `<section class="s">${top(head())}<h2>Проголосували ${S.names.length - miss.length} з ${S.names.length}</h2>${role()}<ul class="tally card">${S.names.map((_, i) => `<li>${esc(nm(i))}<b>${S.votes[i] >= 0 ? '✓' : present(i) ? 'думає' : 'не на зв\'язку'}</b></li>`).join('')}</ul>
+      <div class="end">${!idle.length && mineToDo(D.dealer) ? btn('close2', 'Рахувати без тих, хто не на зв\'язку') : ''}</div></section>`; }
+    const { c, top: best, tied, judge } = count2(), tie = tied.length > 1;
+    return `<section class="s">${top(head())}<h2>${tie ? 'Нічия' : `Більшість обрала: ${esc(nm(tied[0]))}`}</h2><ul class="tally card">${S.names.map((_, i) => i).sort((a, b) => c[b] - c[a]).map(i => `<li>${esc(nm(i))}<b>${c[i]}</b><i style="--w:${Math.round(c[i] / S.names.length * 100)}%"></i><span>${S.names.map((_, k) => k).filter(k => S.votes[k] === i).map(k => esc(nm(k))).join(', ') || 'ніхто'}</span></li>`).join('')}</ul>
+      ${tie ? `<p>${judge === D.dealer ? 'Вирішує ведучий' : 'Ведучий серед підозрюваних, тож вирішує наступний по черзі'}: <b>${esc(nm(judge))}</b>.</p>` : ''}
+      <div class="end">${!mineToDo(judge) ? waiting(ctl(judge), tie ? 'Рішення за гравцем' : 'Результат покаже')
+        : tie ? `<div class="pick">${tied.map(i => `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div>${tied.includes(S.pick) ? btn('confirm', `Звинуватити: ${esc(nm(S.pick))}`) : ''}`
+        : btn('blame', 'Показати, чи це шпигун', '', tied[0])}</div></section>`; },
+  accuse: () => `<section class="s">${top(head())}<h2>Кого обрала більшість?</h2>${role()}<div class="pick">${S.names.map((_, i) => `<button data-a="accuse" data-v="${i}" aria-pressed="${S.pick === i}">${esc(nm(i))}</button>`).join('')}</div><p>Твій голос: <b>${S.vote >= 0 ? esc(nm(S.vote)) : 'немає'}</b></p><div class="end">${S.pick >= 0 ? btn('confirm', `Підтвердити: ${esc(nm(S.pick))}`) : ''}${btn('talk', 'Ще обговорити', 'w')}</div></section>`,
+  guess: () => `<section class="s">${top(head())}<h2>Спіймали! ${esc(nm(D.spy))} – шпигун</h2>${S.guesses.length ? '<p class="err">Не те. У грі на трьох є друга спроба.</p>' : ''}${role()}${!mineToDo(D.spy) ? `${big() ? '' : topic({ no: S.guesses })}${waiting(ctl(D.spy), 'Слово на своєму телефоні позначить')}` : big() && !S.shown ? `<div class="end">${btn('shown', S.me === D.spy && S.mode === 'own' ? 'Я назвав слово вголос' : 'Шпигун назвав слово')}</div>`
+    : `${S.me === D.spy && S.mode === 'own' ? '<p><b>Тебе спіймали.</b> Назви слово вголос, тоді торкнись його тут.</p>' : ''}${topic({ act: 'guess', no: S.guesses, on: S.gp })}<div class="end">${S.gp >= 0 ? btn('try', `Моя відповідь: ${esc(D.topic.w[S.gp])}`) : ''}</div>`}</section>`,
+  result: () => { const t = { fled: 'Шпигун утік!', lucky: 'Шпигун вгадав слово!', caught: 'Шпигуна викрито!' }[S.out], win = S.scores.some(x => x >= WIN);
+    return `<section class="s cen res">${top(head())}${goose(S.out === 'caught' ? 'gs' : 'spy')}<h2>${t}</h2><p>Шпигун: <b>${esc(nm(D.spy))}</b>. Слово: <b>${esc(D.topic.w[D.hit])}</b>.</p>${role()}<div class="end">${board()}<p>Граємо до 5 очок.</p>${win ? btn('win', 'Хто переміг?') : mineToDo(D.spy) ? btn('next', `Почати раунд ${S.round + 1}${S.mode === 'own' && S.me === D.spy ? ', ти ведучий' : `, ведучий ${esc(nm(D.spy))}`}`) : waiting(ctl(D.spy), `Раунд ${S.round + 1} почне`)}${live() ? '' : btn('undo', 'Виправити результат', 't')}</div></section>`; },
+  win: () => { const w = S.names.map((_, i) => i).filter(i => S.scores[i] >= WIN).map(i => esc(nm(i)));
+    return `<section class="s cen res">${top('Кінець гри')}${goose('spy')}<h2>${w.length > 1 ? 'Перемогли' : 'Перемога'}: ${w.join(', ')}</h2><div class="end">${board()}${btn('replay', 'Грати ще раз')}${btn('home', 'На головну', 'w')}</div></section>`; }
+};
+const O = {
+  peek: () => { const p = +S.peek, spy = p === D.spy;
+    // Обидві ролі мають однакову картку здалеку: ті самі блоки й кнопки.
+    return `<div class="veil"><section class="s"><div class="top"><b>${esc(nm(p))}</b></div>
+      <div class="word"><span>${spy ? 'Слова ти не знаєш' : 'Секретне слово'}</span><span class="big">${spy ? 'Ти – шпигун' : esc(D.topic.w[D.hit])}</span><span>Тема: ${esc(D.topic.t)}</span></div>
+      <p>${spy ? 'Слухай інших і скажи щось правдоподібне про тему. Твоя мета – не видати себе.' : 'Скажи одне слово, пов\'язане із секретним. Не надто очевидне: шпигун слухає.'}</p>
+      ${S.mode === 'pass' && !(big() && S.from === 'talk') ? topic() : ''}<div class="end">${btn('hide', 'Сховати картку')}</div></section></div>`; },
+  rules: () => `<div class="veil"><section class="s"><h2>Правила</h2><ol class="rules">
+    <li>Усі бачать картку теми із 16 слів. Одне з них секретне. Відкрий свою картку: там буде це слово або «Ти – шпигун». Шпигун знає лише тему.</li>
+    <li>Починає ведучий. Кожен по черзі каже одне слово, пов'язане з секретним. Надто очевидне підкаже шпигуну, надто туманне зробить підозрюваним тебе. Повторювати чуже слово можна.</li>
+    <li>Обговоріть, хто поводиться дивно. Кожен має на телефоні своє питання про секретне слово й гравця, якому його поставити. Щораунду питання нові. Першим питає ведучий, далі той, хто щойно відповів. Шпигуну доведеться вигадувати. Потім усі таємно голосують у телефоні, і результати відкриваються одразу в усіх. Якщо голосів порівну, вирішує ведучий. Якщо він сам серед підозрюваних, рішення переходить до наступного по черзі. Якщо вас семеро або більше, після слів картка теми закривається.</li>
+    <li>Обрали не того – шпигун утік. Обрали шпигуна – він має одну спробу назвати секретне слово. У грі на трьох спроб дві.</li>
+    <li>Ведучий – теж гравець, але лише в нього на телефоні є пульт: підказки, позначки й таймер. Він переводить усіх на наступний крок, першим каже слово, першим питає і вирішує, якщо голосів порівну. Першого разу веде гравець 1, далі – шпигун попереднього раунду.</li></ol>
+    <div class="card pts"><div>Шпигун утік<b>йому +2</b></div><div>Спіймали, але він вгадав слово<b>йому +1</b></div><div>Спіймали, і він не вгадав<b>решті по +2</b></div></div>
+    <p>Гра триває, доки хтось не набере 5 очок. Якщо до 5 дійшли кілька гравців в одному раунді, перемагають усі вони.</p><p>Телефони оновлюються самі, поки є інтернет. Якщо зв'язок зник, гра підкаже, як проголосувати, показавши екрани.</p><div class="end">${btn('close', 'Зрозуміло')}</div></section></div>`,
+  menu: () => `<div class="veil"><section class="s"><h2>Меню</h2>${S.scores.length ? board() : ''}${S.mode === 'own' ? live() ? btn('showcode', 'Показати QR і код', 'w') : `<div class="card rnd"><div><b>Раунд</b><br>Щось не збігається? Відскануй QR з телефона, де все правильно.</div><span><button data-a="shift" data-v="-1" aria-label="Попередній раунд">−</button>${S.round}<button data-a="shift" data-v="1" aria-label="Наступний раунд">+</button></span></div>${btn('showcode', 'Показати QR і код', 'w')}` : ''}${btn('rules', 'Правила', 'w')}${btn('quit', S.sure ? 'Точно вийти? Рахунок зникне' : 'Вийти з гри', 'w')}<div class="end">${btn('close', 'Повернутись до гри')}</div></section></div>`,
+  qr: () => `<div class="veil"><section class="s"><h2>QR кімнати</h2><p>Для нових гравців і для тих, у кого збився раунд чи рахунок.</p><div class="qr" id="qr"></div><div class="codebig"><span class="big">${S.code}</span></div><div class="end">${btn('copy', 'Скопіювати запрошення', 'w')}${btn('close', 'Закрити')}</div></section></div>`
+};
+
+const url = () => LINK + '#' + invite();
+const drawQR = () => { const el = $('#qr'); if (!el) return;
+  try { const q = qrcode(0, 'L'); q.addData(url()); q.make(); el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  catch { el.style.display = 'none'; } };
+const fit = () => { for (const c of document.querySelectorAll('.grid .c')) { c.style.fontSize = ''; for (let z = 15; z > 9 && c.scrollWidth > c.clientWidth; z--) c.style.fontSize = z + 'px'; } };
+const draw = () => {
+  if (S.mode === 'own' && S.code && !['home', 'setup', 'join'].includes(S.scr)) join(S.code); else if (net.room) leave();
+  if (S.code && S.scores.length) D = deal(S.code, S.round, S.names.length);
+  $('#app').innerHTML = V[S.scr](); $('#over').innerHTML = sheet ? O[sheet]() : ''; $('#app').inert = !!sheet;
+  fit(); drawQR(); tickClock(); save();
+  if (net.room && JSON.stringify(myState()) !== net.last) say();
+};
+const go = (scr, sh = '') => { clearInterval(timer); const moved = scr !== S.scr || sh !== sheet; S.scr = scr; sheet = sh; draw();
+  if (moved) { scrollTo(0, 0); $('.veil')?.scrollTo(0, 0); $('#app').focus({ preventScroll: true }); }
+  if (scr === 'count') { let k = 1; timer = setInterval(() => { k++; const el = $('#cd'); if (k < 4) el.textContent = k; else if (k === 4) { el.textContent = 'Показуй!'; el.classList.add('go'); } else if (k > 5) { S.open = 1; go('votes'); }; }, 800); } };
+const finish = out => { S.out = out; S.log[S.round] = S.names.map((_, i) => out === 'caught' ? (i === D.spy ? 0 : 2) : i === D.spy ? (out === 'fled' ? 2 : 1) : 0); tally(); go('result'); };
+
+const A = {
+  home: () => { const n = S.names; dropHash(); S = { ...fresh(), names: n }; go('home'); },
+  setup: v => { msg = ''; S.mode = v; S.scores = []; go('setup'); },
+  add: () => { S.names.push(''); draw(); $('#n' + (S.names.length - 1)).focus(); },
+  del: v => { S.names.splice(v, 1); draw(); },
+  make: () => {
+    const all = S.names.map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (new Set(all).size < all.length) { msg = 'Є однакові імена. Додай літеру прізвища.'; draw(); return; }
+    msg = '';
+    if (!S.code || count(S.code) !== S.names.length) S.code = newCode(S.names.length); if (S.mode === 'own') go('invite'); else start(); },
+  seat: () => go('seat'), fill: () => go('fill'), sit: v => { S.me = +v; dropHash(); start(); },
+  join: () => { msg = ''; go('join'); },
+  enter: () => { const c = $('#code').value.trim(); if (!/^[03-9]\d{4}$/.test(c)) { msg = 'Такого коду немає. Перевір усі п\'ять цифр.'; draw(); $('#code').value = c; $('#code').focus(); return; }
+    S = { ...fresh(), code: c, names: Array(count(c)).fill('') }; go('seat'); },
+  copy: async (_, el) => { try { await navigator.clipboard.writeText(`Граємо в «Гусак під прикриттям». Код кімнати ${S.code}: ${url()}`); el.textContent = 'Скопійовано'; } catch { el.textContent = 'Не вийшло. Продиктуй код ' + S.code; } },
+  peek: v => { S.peek = +v; if (S.mode === 'own') S.saw = 1; go(S.scr, 'peek'); },
+  hide: () => { if (S.scr !== 'pass') return go(S.scr); if (S.back) { S.back = 0; return go(S.from || 'table'); } S.seen++; if (S.seen >= S.names.length) go('table'); else { sheet = ''; go('pass'); } },
+  forgot: () => { S.from = S.scr; go('forgot'); }, talk: () => { S.pick = -1; if (S.scr === 'table') S.ok = []; go('talk'); }, ask: () => { S.q = (S.q || 0) + 1; draw(); }, again: v => { S.back = +v + 1; go('pass'); }, table: () => go('table'), count: () => go('count'), reveal: () => { S.open = 1; draw(); }, manual: () => { S.pick = -1; go('accuse'); },
+  vote: () => { S.pick = -1; S.turn = 0; S.votes = S.names.map((_, i) => S.mode === 'own' && live() ? S.votes[i] : -1); go(S.mode === 'pass' ? 'hand' : 'ballot'); },
+  hand: () => { S.pick = -1; go('ballot'); },
+  cast: () => { const p = S.pick; S.pick = -1; if (S.mode === 'own') { S.vote = p; S.votes[S.me] = p; go('votes'); return; }
+    S.votes[(D.dealer + S.turn) % S.names.length] = p; S.turn++; go(S.turn < S.names.length ? 'hand' : 'votes'); },
+  close2: () => { S.closed = 1; draw(); }, blame: v => verdict(+v),
+  accuse: v => { S.pick = +v; draw(); }, confirm: () => verdict(S.pick),
+  guess: v => { S.gp = +v; draw(); }, try: () => { S.guesses.push(S.gp); resolve(); },
+  next: () => { S.round++; begin(); }, win: () => go('win'), replay: () => { S.round++; reset(S.names.map(() => 0)); begin(); },
+  tick: v => { const o = S.ok || []; S.ok = o.includes(+v) ? o.filter(x => x !== +v) : [...o, +v]; draw(); }, tip: () => { S.tip = !S.tip; draw(); }, clock: () => { S.till = S.till ? 0 : Date.now() + 120000; draw(); },
+  undo: () => { delete S.log[S.round]; tally(); S.pick = -1; S.guesses = []; S.shown = 0; S.d = -1; go(S.mode === 'pass' || filled() ? 'votes' : 'accuse'); }, shown: () => { S.shown = 1; draw(); },
+  menu: () => { S.sure = 0; go(S.scr, 'menu'); }, rules: () => go(S.scr, 'rules'), showcode: () => go(S.scr, 'qr'), close: () => go(S.scr),
+  shift: v => { if (live()) return; S.round = Math.max(1, S.round + +v); begin(); sheet = 'menu'; draw(); },
+  quit: () => { if (!S.sure) { S.sure = 1; draw(); } else A.home(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return;
+  // Випадковий подвійний тап не має відкрити чужу картку чи спалити спробу шпигуна.
+  const quick = ['add', 'del', 'shift', 'tick', 'accuse', 'guess'].includes(b.dataset.a), now = performance.now();
+  if (!quick && now - tap < 400) return;
+  tap = quick ? -999 : now; A[b.dataset.a](b.dataset.v, b); });
+document.addEventListener('input', e => { const m = /^n(\d+)$/.exec(e.target.id); if (m) { S.names[m[1]] = e.target.value; save(); } });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault(); if (e.target.id === 'code') A.enter(); else ($('#n' + (+e.target.id.slice(1) + 1)) || e.target).focus(); });
+// Згорнув гру – картка сама ховається.
+document.addEventListener('visibilitychange', () => { if (document.hidden && sheet === 'peek') { sheet = ''; draw(); } });
+addEventListener('resize', fit); document.fonts?.ready.then(fit); document.fonts?.addEventListener?.('loadingdone', fit);
+addEventListener('hashchange', fromHash);
+
+const boot = d => {
+  let old = d?.s; if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  if (old && V[old.scr] && Array.isArray(old.names) && old.names.length >= 3) S = { ...fresh(), ...old };
+  if (S.scr === 'count') S.scr = 'votes'; if (!Array.isArray(S.votes)) S.votes = S.names.map(() => -1);
+  try { if (!fromHash()) go(S.scr); } catch { S = fresh(); go('home'); }
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ s: S }));
+if (hot?.ready) hot.ready(boot); else boot(hot?.data);
+}
+</script>
+</body>
+</html>
